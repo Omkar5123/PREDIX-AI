@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Create account - Stock Sentiment SVM</title>
+  <link rel="stylesheet" href="/assets/style.css">
+  <script defer src="/assets/common.js"></script>
+  <script defer src="/assets/auth.js"></script>
+</head>
+<body data-guest-only>
+  <header class="site-nav" id="siteNav"></header>
+  <main>
+    <div class="auth-wrap">
+      <section class="panel">
+        <h1>Create your account</h1>
+        <p class="sub">Free. Takes under a minute.</p>
+        <form id="registerForm" class="stack" novalidate>
+          <div id="formMsg" class="msg" role="alert" hidden></div>
+          <label>Full name
+            <input id="name" type="text" autocomplete="name" maxlength="60" required autofocus>
+          </label>
+          <label>Email
+            <input id="email" type="email" autocomplete="email" required>
+          </label>
+          <label>Password
+            <span class="pw-wrap">
+              <input id="password" type="password" autocomplete="new-password" required>
+              <button type="button" aria-pressed="false">Show</button>
+            </span>
+            <span class="strength" aria-hidden="true"><i id="strengthBar"></i></span>
+            <span class="field-note">At least 8 characters with a letter and a number.</span>
+          </label>
+          <label>Confirm password
+            <input id="confirm" type="password" autocomplete="new-password" required>
+          </label>
+          <label class="check"><input id="terms" type="checkbox"> I understand this is an educational project and not financial advice.</label>
+          <button id="submitBtn" class="primary" type="submit">Create account</button>
+        </form>
+      </section>
+      <p class="auth-foot">Already have an account? <a href="/login">Log in</a></p>
+    </div>
+  </main>
+</body>
+</html>

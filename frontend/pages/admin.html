@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin - Stock Sentiment SVM</title>
+  <link rel="stylesheet" href="/assets/style.css">
+  <script defer src="/assets/common.js"></script>
+  <script defer src="/assets/admin.js"></script>
+</head>
+<body data-require-auth>
+  <header class="site-nav" id="siteNav"></header>
+  <main>
+    <div class="profile-head">
+      <div>
+        <h1>Administrator</h1>
+        <p class="muted">Train models from automatically downloaded Yahoo Finance prices.</p>
+      </div>
+      <span class="badge admin">Admin only</span>
+    </div>
+
+    <div id="adminNotice" class="msg" hidden role="status"></div>
+
+    <section class="panel">
+      <h2>Train a model</h2>
+      <p class="hint">Prices are fetched automatically from Yahoo Finance. Choose the listing exchange; Indian symbols use Yahoo Finance's NSE (.NS) or BSE (.BO) ticker suffix. Check the available date range before training. Models use price and technical indicators, not historical headlines.</p>
+      <div class="form-grid">
+        <label>Market
+          <select id="adminMarket">
+            <option value="US">US</option>
+            <option value="NSE">India - NSE</option>
+            <option value="BSE">India - BSE</option>
+          </select>
+        </label>
+        <label>Ticker symbol
+          <input id="adminTicker" value="AAPL" maxlength="16" autocomplete="off" placeholder="e.g. AAPL or RELIANCE">
+        </label>
+        <label>Price history start
+          <input id="adminStart" type="date" value="2019-01-01">
+        </label>
+      </div>
+      <button id="adminCheckHistoryBtn" type="button">Check price history</button>
+      <button id="adminTrainBtn" class="primary" type="button">Start training</button>
+      <pre id="adminTrainLog" class="log" hidden></pre>
+    </section>
+
+    <section class="panel" id="bulkTrainingPanel">
+      <h2>Train the NSE equity universe</h2>
+      <p class="hint">Downloads the current official NSE EQ symbol list, then fetches and trains each available Yahoo Finance NSE (.NS) history in the background. This can take hours. Stocks without enough Yahoo history are recorded as failures; BSE-only listings are not included in the NSE list.</p>
+      <label>Historical price start
+        <input id="bulkStart" type="date" value="2019-01-01">
+      </label>
+      <div class="toolbar">
+        <button id="bulkStartBtn" class="primary" type="button">Train all NSE EQ stocks</button>
+        <button id="bulkResumeBtn" type="button" hidden>Resume interrupted job</button>
+        <button id="bulkRetryBtn" type="button" hidden>Retry failed stocks</button>
+      </div>
+      <p id="bulkProgress" class="muted" aria-live="polite">Bulk training is idle.</p>
+      <details id="bulkFailures" hidden>
+        <summary>Stocks that failed</summary>
+        <pre id="bulkFailureList" class="log"></pre>
+      </details>
+      <details id="bulkLogDetails" hidden>
+        <summary>Recent bulk job activity</summary>
+        <pre id="bulkLog" class="log"></pre>
+      </details>
+    </section>
+
+    <section class="panel">
+      <div class="toolbar">
+        <h2>Trained models</h2>
+        <span id="adminModelCount" class="muted" aria-live="polite"></span>
+        <button id="refreshModelsBtn" type="button">Refresh list</button>
+        <button id="deleteAllModelsBtn" class="danger" type="button" hidden>Delete all models</button>
+      </div>
+      <p class="hint">Manage models available to signed-in users on the dashboard. Deleting a model removes its saved bundle and metrics.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Ticker</th><th>Accuracy</th><th>ROC AUC</th><th>Data source</th><th>Trained</th><th>Manage</th></tr></thead>
+          <tbody id="adminModels"><tr><td colspan="6">Loading models...</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <footer>Educational project. Predictions are not financial advice.</footer>
+</body>
+</html>

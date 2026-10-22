@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Forgot password - Stock Sentiment SVM</title>
+  <link rel="stylesheet" href="/assets/style.css">
+  <script defer src="/assets/common.js"></script>
+  <script defer src="/assets/auth.js"></script>
+</head>
+<body data-guest-only>
+  <header class="site-nav" id="siteNav"></header>
+  <main>
+    <div class="auth-wrap">
+      <section class="panel">
+        <h1>Reset your password</h1>
+        <p class="sub">Enter your email and we will send you a link to choose a new password.</p>
+        <form id="forgotForm" class="stack" novalidate>
+          <div id="formMsg" class="msg" role="alert" hidden></div>
+          <label>Email
+            <input id="email" type="email" autocomplete="email" required autofocus>
+          </label>
+          <button id="submitBtn" class="primary" type="submit">Send reset link</button>
+        </form>
+      </section>
+      <p class="auth-foot"><a href="/login">Back to log in</a></p>
+    </div>
+  </main>
+</body>
+</html>

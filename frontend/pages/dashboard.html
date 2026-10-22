@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard - Stock Sentiment SVM</title>
+  <link rel="stylesheet" href="/assets/style.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <script defer src="/assets/common.js"></script>
+  <script defer src="/assets/dashboard.js"></script>
+</head>
+<body data-require-auth>
+  <header class="site-nav" id="siteNav"></header>
+  <main class="research-dashboard">
+    <section class="dashboard-heading">
+      <div>
+        <span class="eyebrow">STOCK MARKET RESEARCH · FINAL YEAR PROJECT</span>
+        <h1>Market research dashboard</h1>
+        <p class="sub">Explore daily price history, recent news sentiment and transparent SVM results.</p>
+      </div>
+      <div class="data-status">
+        <span id="liveBadge" class="badge live" hidden><i></i> Yahoo Finance data</span>
+        <span id="demoBadge" class="badge warn" hidden>Demo mode · synthetic data</span>
+      </div>
+    </section>
+    <section class="toolbar-panel">
+      <div class="toolbar" role="search" aria-label="Analyze a stock">
+        <label class="ticker-market">Market
+          <select id="market" aria-label="Stock market">
+            <option value="US">United States</option>
+            <option value="NSE">India - NSE</option>
+            <option value="BSE">India - BSE</option>
+          </select>
+        </label>
+        <label class="ticker-input">Ticker symbol
+          <input id="ticker" value="AAPL" maxlength="16" autocomplete="off" aria-label="Ticker symbol" placeholder="e.g. AAPL or RELIANCE">
+        </label>
+        <button id="predictBtn" class="primary">Analyze stock <span aria-hidden="true">→</span></button>
+        <button id="watchBtn" type="button" title="Add or remove this ticker from your watchlist">&#9734; Watch</button>
+        <button id="trainToggle" type="button" data-admin-only hidden>Train SVM</button>
+      </div>
+      <p class="toolbar-caption">Choose a ticker to load its saved analysis. Historical prices are fetched automatically from Yahoo Finance when an administrator trains a model.</p>
+    </section>
+    <div id="watchBar" class="watch-bar" aria-label="Your watchlist"></div>
+
+    <section class="data-ribbon" aria-label="Data and methodology">
+      <div><span class="ribbon-icon" aria-hidden="true">↗</span><span><b>Historical market data</b><small>Yahoo Finance · daily OHLCV</small></span></div>
+      <div><span class="ribbon-icon ribbon-mint" aria-hidden="true">⌁</span><span><b>Model approach</b><small>Support Vector Machine (SVM)</small></span></div>
+      <div><span class="ribbon-icon ribbon-amber" aria-hidden="true">◎</span><span><b>Evaluation</b><small>Chronological holdout · baseline comparison</small></span></div>
+    </section>
+
+    <section id="trainPanel" class="panel training-panel" hidden>
+      <div class="training-copy">
+        <span class="eyebrow">ADMINISTRATOR WORKFLOW</span>
+        <h2>Train for <span id="trainingTicker">this ticker</span></h2>
+        <p>Daily price history is downloaded directly from Yahoo Finance. No historical price CSV or model selection is needed; training uses price and technical-indicator data.</p>
+      </div>
+      <div class="training-controls">
+        <label>History from
+          <input id="trainStart" type="date" value="2019-01-01">
+        </label>
+        <button id="trainBtn" class="primary" type="button">Fetch data &amp; train</button>
+      </div>
+      <pre id="trainLog" class="log" hidden></pre>
+    </section>
+
+    <div id="notice" class="msg" hidden role="status"></div>
+
+    <section class="cards" id="cards" hidden>
+      <article class="card" id="predCard">
+        <span class="card-kicker">MODEL SIGNAL</span>
+        <h2>Next-session outlook</h2>
+        <p class="as-of" id="asOf"></p>
+        <div class="big" id="direction">-</div>
+        <div class="meter"><div id="probBar"></div></div>
+        <p class="muted probability-label"><span id="probText"></span></p>
+        <p id="forecastNote" class="forecast-note"></p>
+        <dl>
+          <dt>Last close</dt><dd id="lastClose">-</dd>
+          <dt>Predicted next close</dt><dd id="nextClose">-</dd>
+          <dt>Expected change</dt><dd id="expRet">-</dd>
+        </dl>
+      </article>
+
+      <article class="card sentiment-card">
+        <span class="card-kicker">NEWS CONTEXT</span>
+        <h2>Recent sentiment</h2>
+        <div class="big" id="sentScore">-</div>
+        <p class="muted" id="sentLabel"></p>
+        <dl>
+          <dt>7-day average</dt><dd id="sent7">-</dd>
+          <dt>Headlines analysed</dt><dd id="sentCount">-</dd>
+        </dl>
+      </article>
+
+      <article class="card">
+        <span class="card-kicker">MODEL VALIDATION</span>
+        <h2>Held-out test results</h2>
+        <dl>
+          <dt>Accuracy</dt><dd id="mAcc">-</dd>
+          <dt>Majority-class baseline</dt><dd id="mBase">-</dd>
+          <dt>Price-only SVM accuracy</dt><dd id="mPrice">-</dd>
+          <dt>ROC AUC</dt><dd id="mAuc">-</dd>
+          <dt>Probability Brier score</dt><dd id="mBrier">-</dd>
+          <dt>Price MAE vs "same as today"</dt><dd id="mMae">-</dd>
+          <dt>Trained</dt><dd id="mTrained">-</dd>
+        </dl>
+      </article>
+    </section>
+
+    <section class="grid2" id="charts" hidden>
+      <article class="panel research-panel">
+        <div class="panel-heading"><span class="panel-index">01</span><div><h2>Price &amp; daily sentiment</h2><p>Closing price with recent headline tone</p></div></div>
+        <div class="chart"><canvas id="priceChart"></canvas></div>
+        <p class="hint">Sentiment bars appear only on days with headlines. Free news sources cover recent days.</p>
+      </article>
+      <article class="panel research-panel">
+        <div class="panel-heading"><span class="panel-index">02</span><div><h2>Out-of-sample backtest</h2><p>Predicted and actual closing prices</p></div></div>
+        <div class="chart"><canvas id="backtestChart"></canvas></div>
+        <p class="hint" id="btSummary"></p>
+      </article>
+      <article class="panel research-panel">
+        <div class="panel-heading"><span class="panel-index">03</span><div><h2>Feature contribution</h2><p>Relative effect on balanced accuracy</p></div></div>
+        <div class="chart"><canvas id="impChart"></canvas></div>
+        <p class="hint">Permutation importance: drop in balanced accuracy when a feature is shuffled.</p>
+      </article>
+      <article class="panel research-panel">
+        <div class="panel-heading"><span class="panel-index">04</span><div><h2>Latest headlines</h2><p>Recent news scored for sentiment</p></div></div>
+        <ul id="headlines" class="headlines"></ul>
+      </article>
+    </section>
+    <aside class="research-note" id="researchNote" hidden>
+      <span aria-hidden="true">i</span>
+      <p><b>How to read these results:</b> the SVM output is an educational research signal, not a guarantee. Price forecasts are compared with a no-change baseline, and historical test results do not predict future performance.</p>
+    </aside>
+  </main>
+  <footer>Stock Sentiment SVM · Academic research project · Not financial advice.</footer>
+</body>
+</html>

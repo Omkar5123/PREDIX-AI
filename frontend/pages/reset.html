@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Choose a new password - Stock Sentiment SVM</title>
+  <link rel="stylesheet" href="/assets/style.css">
+  <script defer src="/assets/common.js"></script>
+  <script defer src="/assets/auth.js"></script>
+</head>
+<body>
+  <header class="site-nav" id="siteNav"></header>
+  <main>
+    <div class="auth-wrap">
+      <section class="panel">
+        <h1>Choose a new password</h1>
+        <form id="resetForm" class="stack" novalidate>
+          <div id="formMsg" class="msg" role="alert" hidden></div>
+          <label>New password
+            <span class="pw-wrap">
+              <input id="password" type="password" autocomplete="new-password" required autofocus>
+              <button type="button" aria-pressed="false">Show</button>
+            </span>
+            <span class="strength" aria-hidden="true"><i id="strengthBar"></i></span>
+            <span class="field-note">At least 8 characters with a letter and a number.</span>
+          </label>
+          <label>Confirm new password
+            <input id="confirm" type="password" autocomplete="new-password" required>
+          </label>
+          <button id="submitBtn" class="primary" type="submit">Update password</button>
+        </form>
+      </section>
+      <p class="auth-foot"><a href="/forgot">Request a new link</a></p>
+    </div>
+  </main>
+</body>
+</html>
