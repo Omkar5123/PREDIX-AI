@@ -173,6 +173,15 @@ $env:BASE_URL = "http://127.0.0.1:5000"
 python backend\app.py
 ```
 
+Port `465` uses SMTP SSL automatically. For providers that use SSL explicitly,
+you can also set `$env:SMTP_USE_SSL = "1"`.
+
+To test the SMTP settings without requesting a password-reset link:
+
+```powershell
+python backend\mailer.py --to "recipient@example.com"
+```
+
 For deployment, add the same SMTP variables and the production `BASE_URL` to
 your hosting provider's environment settings, then restart/redeploy the app.
 When `SMTP_HOST` is not set, local development prints the reset link to the
