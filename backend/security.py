@@ -15,11 +15,7 @@ if not _storage:
 
 limiter = Limiter(
     key_func=get_remote_address,
-<<<<<<< HEAD
     default_limits=["5000 per day", "900 per hour"],
-=======
-    default_limits=["600 per day", "120 per hour"],
->>>>>>> f1211aeb38cd8b0708c9da9628c8e9fac4c9b2ed
     storage_uri=_storage,
     strategy="fixed-window",
 )

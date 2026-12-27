@@ -48,11 +48,7 @@ def main() -> None:
     args = parser.parse_args()
     send_email(
         args.to,
-<<<<<<< HEAD
         "SMTP test from PREDIX-AI",
-=======
-        "SMTP test from Stock Sentiment SVM",
->>>>>>> f1211aeb38cd8b0708c9da9628c8e9fac4c9b2ed
         "This is a test email. Your SMTP configuration is working.",
     )
 

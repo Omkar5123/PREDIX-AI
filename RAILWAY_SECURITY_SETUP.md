@@ -1,8 +1,4 @@
-<<<<<<< HEAD
 # PREDIX-AI: Railway security configuration
-=======
-# Railway security configuration
->>>>>>> f1211aeb38cd8b0708c9da9628c8e9fac4c9b2ed
 
 The code changes below are not active on the live site until this project is deployed.
 

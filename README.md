@@ -1,8 +1,4 @@
-<<<<<<< HEAD
 # PREDIX-AI
-=======
-# Stock Sentiment SVM - full website
->>>>>>> f1211aeb38cd8b0708c9da9628c8e9fac4c9b2ed
 
 A complete web app that predicts the **next trading day's direction (UP/DOWN) and closing price** with Support
 Vector Machines trained on automatically downloaded Yahoo Finance price history. The dashboard also shows recent
@@ -13,11 +9,7 @@ dashboard (predictions + charts), dedicated administrator page (/admin) for mode
 profile page (edit details, change password, watchlist, prediction history, delete account).
 
 ```
-<<<<<<< HEAD
 predix-ai/
-=======
-stock-sentiment-svm/
->>>>>>> f1211aeb38cd8b0708c9da9628c8e9fac4c9b2ed
 ├── backend/
 │   ├── app.py              Flask app: pages, API, sessions, CSRF, security headers
 │   ├── auth.py             register / login / logout / reset / profile / watchlist / history API
@@ -38,34 +30,26 @@ stock-sentiment-svm/
 └── requirements.txt
 ```
 
-<<<<<<< HEAD
 **Subscriptions:** 7-day free trial, then Rs 99/month with Razorpay autopay. Setup is in [PAYMENTS_SETUP.md](PAYMENTS_SETUP.md).
 
-=======
->>>>>>> f1211aeb38cd8b0708c9da9628c8e9fac4c9b2ed
 ## 1. Setup
 
-```bash
-python -m venv venv
-source venv/bin/activate            # Windows: venv\Scripts\activate
-pip install -r requirements.txt
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 ```
 
 ## 2. Run it (demo data, no internet or dataset needed)
 
-```bash
-cd backend
-DEMO_MODE=1 python app.py           # Windows PowerShell: $env:DEMO_MODE=1; python app.py
+```powershell
+$env:DEMO_MODE = "1"
+python backend\app.py
 ```
 
 1. Open http://127.0.0.1:5000 and click **Create free account**.
-<<<<<<< HEAD
-2. Create the administrator with `python backend/create_admin.py`. Members can train and predict during their 7-day trial and with Pro.
+2. From the project root, create the administrator with `python backend\create_admin.py`. Members can train and predict during their 7-day trial and with Pro.
 3. Train a stock from the dashboard, then predict. Models are shared between users.
-=======
-2. **The first account you register becomes the administrator.** Only the admin can train models.
-3. Open **Admin** from the navigation to train a model. Then use the dashboard to make predictions. Every other user can then see predictions for trained tickers.
->>>>>>> f1211aeb38cd8b0708c9da9628c8e9fac4c9b2ed
    Admin also has a background action to train the current NSE EQ listed-stock universe, with progress, failed symbols, retry, and resume controls. Run the server without demo mode first. This can take hours; BSE-only listings are not part of the NSE symbol list, though you can train an individual BSE ticker if Yahoo Finance has its `.BO` history.
 
 Demo data is **synthetic**; it only proves the pipeline works.
@@ -87,12 +71,7 @@ to keep accounts, sessions, models and bulk-training progress after a restart:
 
 Deploy with the repository root as the service root and install from
 `requirements.txt`. Configure SMTP variables before enabling password resets.
-<<<<<<< HEAD
 Create the administrator with `backend/create_admin.py`. Keep the single Gunicorn worker: the training lock and some
-=======
-The first account registered is the administrator, so register it immediately
-after deployment. Keep the single Gunicorn worker: the training lock and some
->>>>>>> f1211aeb38cd8b0708c9da9628c8e9fac4c9b2ed
 rate limits are process-local. This setup is suitable for a student project;
 for a public multi-instance service, move account data and rate limiting to
 shared services and add operational monitoring.
@@ -158,11 +137,7 @@ train the ticker again from the Admin page to create a model from automatically 
 | Enumeration | login and forgot-password give identical responses for unknown emails |
 | Reset links | signed, expire after 1 hour, single use (invalid once the password changes) |
 | Browser hardening | Content-Security-Policy (scripts only from this site and cdnjs.cloudflare.com), `X-Frame-Options: DENY`, `nosniff`, no-store caching on API and pages |
-<<<<<<< HEAD
 | Authorisation | prediction/data endpoints need login; training and prediction need a trial or Pro; bulk training and model deletion need admin; users only ever see their own watchlist and history |
-=======
-| Authorisation | prediction/data endpoints need login; model training needs admin; users only ever see their own watchlist and history |
->>>>>>> f1211aeb38cd8b0708c9da9628c8e9fac4c9b2ed
 | Account deletion | requires the password; deletes the user, watchlist and history |
 
 ### Environment variables
@@ -234,11 +209,7 @@ Account endpoints are documented at the top of `backend/auth.py`. Model endpoint
 | GET | `/api/models`, `/api/metrics/<ticker>` | login |
 | GET | `/api/predict/<ticker>` (also saves to your history) | login |
 | GET | `/api/history/<ticker>?days=120` | login |
-<<<<<<< HEAD
 | POST | `/api/train` | trial or Pro |
-=======
-| POST | `/api/train` | admin |
->>>>>>> f1211aeb38cd8b0708c9da9628c8e9fac4c9b2ed
 | DELETE | `/api/admin/models/<ticker>`, `/api/admin/models` | admin; delete one model or all saved models |
 
 ## 8. How the model is built
@@ -277,11 +248,7 @@ until retrained.
 
 - No email verification and no two-factor authentication.
 - Email address cannot be changed from the profile page.
-<<<<<<< HEAD
 - There is no user-management screen.
-=======
-- Only one admin (the first user); there is no user-management screen.
->>>>>>> f1211aeb38cd8b0708c9da9628c8e9fac4c9b2ed
 - Rate limits and the training lock live in one process and one SQLite file. For real traffic use a production WSGI
   server (e.g. gunicorn behind HTTPS) with a single worker, or move sessions/limits/data to a shared database.
 - Run behind HTTPS and set `PRODUCTION=1`, `SECRET_KEY` and `BASE_URL`.

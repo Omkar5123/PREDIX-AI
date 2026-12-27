@@ -1,23 +1,13 @@
 """
-<<<<<<< HEAD
 PREDIX-AI - Flask website + API.
-=======
-Stock Sentiment SVM - Flask website + API.
->>>>>>> f1211aeb38cd8b0708c9da9628c8e9fac4c9b2ed
 
 Pages (served from frontend/pages):
   /            landing            /login  /register  /forgot  /reset   (guests)
   /dashboard   predictions        /profile   account settings         (signed-in only)
-<<<<<<< HEAD
   /billing     trial + Pro subscription                                (signed-in only)
 
 API: see auth.py (accounts) and billing.py (subscriptions). Training and prediction need a
 running trial or an active Pro subscription; deleting models and bulk training are admin-only.
-=======
-
-API: see auth.py for accounts; model endpoints below require login, and
-training / CSV upload require an administrator created through a trusted administrative process.
->>>>>>> f1211aeb38cd8b0708c9da9628c8e9fac4c9b2ed
 
 Run:   python app.py            (DEMO_MODE=1 for synthetic data)
 Env:   SECRET_KEY, PRODUCTION=1 (secure cookies), BASE_URL, PORT, SMTP_* (see mailer.py)
@@ -27,12 +17,8 @@ import json
 import os
 import secrets
 import threading
-<<<<<<< HEAD
 import time
 from datetime import date, datetime, timedelta
-=======
-from datetime import timedelta
->>>>>>> f1211aeb38cd8b0708c9da9628c8e9fac4c9b2ed
 from pathlib import Path
 
 from flask import Flask, g, jsonify, redirect, request, send_from_directory, session
@@ -41,11 +27,8 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 from auth import (admin_required, current_user, ensure_csrf, login_required,
                   record_prediction)
 from auth import bp as auth_bp
-<<<<<<< HEAD
 from billing import access_required, entitlement
 from billing import bp as billing_bp
-=======
->>>>>>> f1211aeb38cd8b0708c9da9628c8e9fac4c9b2ed
 from bulk_training import BulkTrainingManager
 from data_collection import clean_ticker, fetch_prices, is_demo
 from db import init_db
@@ -97,11 +80,7 @@ def create_app(test_config: dict | None = None) -> Flask:
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE="Lax",
         SESSION_COOKIE_SECURE=os.environ.get("PRODUCTION") == "1",
-<<<<<<< HEAD
         SESSION_COOKIE_NAME="__Host-predix_session" if os.environ.get("PRODUCTION") == "1" else "predix_session",
-=======
-        SESSION_COOKIE_NAME="__Host-stock_session" if os.environ.get("PRODUCTION") == "1" else "stock_session",
->>>>>>> f1211aeb38cd8b0708c9da9628c8e9fac4c9b2ed
         PERMANENT_SESSION_LIFETIME=timedelta(days=7),
         MAX_CONTENT_LENGTH=2 * 1024 * 1024,
     )
@@ -114,20 +93,13 @@ def create_app(test_config: dict | None = None) -> Flask:
     init_db(app)
     limiter.init_app(app)
     app.register_blueprint(auth_bp)
-<<<<<<< HEAD
     app.register_blueprint(billing_bp)
-=======
->>>>>>> f1211aeb38cd8b0708c9da9628c8e9fac4c9b2ed
 
     # ------------------------------------------------------------- hooks
     @app.before_request
     def csrf_protect():
-<<<<<<< HEAD
         if request.method in ("POST", "PUT", "PATCH", "DELETE") and request.path.startswith("/api/") \
                 and request.path != "/api/billing/webhook":  # authenticated by its HMAC signature
-=======
-        if request.method in ("POST", "PUT", "PATCH", "DELETE") and request.path.startswith("/api/"):
->>>>>>> f1211aeb38cd8b0708c9da9628c8e9fac4c9b2ed
             sent = request.headers.get("X-CSRF-Token", "")
             expected = session.get("csrf", "")
             if not expected or not hmac.compare_digest(sent, expected):
@@ -142,7 +114,6 @@ def create_app(test_config: dict | None = None) -> Flask:
         resp.headers["Cross-Origin-Resource-Policy"] = "same-origin"
         if os.environ.get("PRODUCTION") == "1":
             resp.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
-<<<<<<< HEAD
         script, style, connect, img, frame = "'self' https://cdnjs.cloudflare.com", "'self'", "'self'", "'self' data:", "'none'"
         if request.path == "/billing":  # Razorpay Checkout is allowed on the payment page only
             script += " https://checkout.razorpay.com"
@@ -153,11 +124,6 @@ def create_app(test_config: dict | None = None) -> Flask:
         resp.headers["Content-Security-Policy"] = (
             f"default-src 'self'; script-src {script}; style-src {style}; img-src {img}; "
             f"connect-src {connect}; frame-src {frame}; object-src 'none'; "
-=======
-        resp.headers["Content-Security-Policy"] = (
-            "default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com; "
-            "style-src 'self'; img-src 'self' data:; connect-src 'self'; "
->>>>>>> f1211aeb38cd8b0708c9da9628c8e9fac4c9b2ed
             "frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
         )
         if request.path.startswith("/api/") or request.path in PAGE_ROUTES:
@@ -203,11 +169,8 @@ def create_app(test_config: dict | None = None) -> Flask:
     app.add_url_rule("/reset", "reset_page", lambda: page("reset.html"))
     app.add_url_rule("/dashboard", "dashboard_page", lambda: member_page("dashboard.html"))
     app.add_url_rule("/profile", "profile_page", lambda: member_page("profile.html"))
-<<<<<<< HEAD
     app.add_url_rule("/billing", "billing_page", lambda: member_page("billing.html"))
     app.add_url_rule("/terms", "terms_page", lambda: page("terms.html"))
-=======
->>>>>>> f1211aeb38cd8b0708c9da9628c8e9fac4c9b2ed
     app.add_url_rule("/admin", "admin_page", admin_page)
 
     # ------------------------------------------------------------- API
@@ -359,11 +322,7 @@ def create_app(test_config: dict | None = None) -> Flask:
             _train_lock.release()
 
     @app.get("/api/metrics/<ticker>")
-<<<<<<< HEAD
     @access_required
-=======
-    @login_required
->>>>>>> f1211aeb38cd8b0708c9da9628c8e9fac4c9b2ed
     def metrics(ticker):
         try:
             path = Path(MODELS_DIR) / f"{clean_ticker(ticker)}_metrics.json"
@@ -374,11 +333,7 @@ def create_app(test_config: dict | None = None) -> Flask:
         return jsonify(json.loads(path.read_text()))
 
     @app.get("/api/predict/<ticker>")
-<<<<<<< HEAD
     @access_required
-=======
-    @login_required
->>>>>>> f1211aeb38cd8b0708c9da9628c8e9fac4c9b2ed
     def predict(ticker):
         try:
             result = predict_ticker(ticker)
@@ -393,11 +348,7 @@ def create_app(test_config: dict | None = None) -> Flask:
         return jsonify(result)
 
     @app.get("/api/history/<ticker>")
-<<<<<<< HEAD
     @access_required
-=======
-    @login_required
->>>>>>> f1211aeb38cd8b0708c9da9628c8e9fac4c9b2ed
     def history(ticker):
         try:
             days = max(20, min(int(request.args.get("days", 120)), 500))
@@ -413,20 +364,15 @@ def create_app(test_config: dict | None = None) -> Flask:
             return _error("Could not load history. Please try again later.", 500)
 
     @app.post("/api/train")
-<<<<<<< HEAD
     @access_required
     @limiter.limit("10 per hour", key_func=lambda: f"train:{current_user()['id']}",
                    exempt_when=lambda: bool(current_user() and current_user()["is_admin"]))
-=======
-    @admin_required
->>>>>>> f1211aeb38cd8b0708c9da9628c8e9fac4c9b2ed
     def train():
         body = request.get_json(silent=True) or {}
         try:
             ticker = clean_ticker(body.get("ticker", ""))
         except ValueError as exc:
             return _error(str(exc))
-<<<<<<< HEAD
         user = current_user()
         start = "2019-01-01"
         if user["is_admin"] and body.get("start"):
@@ -456,31 +402,13 @@ def create_app(test_config: dict | None = None) -> Flask:
         except Exception:
             app.logger.exception("training failed")
             return _error("Training failed. Please try again later.", 500)
-=======
-
-        if not _train_lock.acquire(blocking=False):
-            return _error("Another training job is running. Try again in a minute.", 409)
-        try:
-            log_lines: list[str] = []
-            result = train_model(ticker, body.get("start") or "2019-01-01", log=log_lines.append)
-            return jsonify({"metrics": result, "log": log_lines})
-        except ValueError as exc:
-            return _error(str(exc))
-        except Exception as exc:
-            app.logger.exception("training failed")
-            return _error("Training failed. Check the server logs for details.", 500)
->>>>>>> f1211aeb38cd8b0708c9da9628c8e9fac4c9b2ed
         finally:
             _train_lock.release()
 
     return app
 
 
-<<<<<<< HEAD
 PAGE_ROUTES = {"/", "/login", "/register", "/forgot", "/reset", "/dashboard", "/profile", "/billing", "/admin"}
-=======
-PAGE_ROUTES = {"/", "/login", "/register", "/forgot", "/reset", "/dashboard", "/profile", "/admin"}
->>>>>>> f1211aeb38cd8b0708c9da9628c8e9fac4c9b2ed
 app = create_app()
 
 if __name__ == "__main__":

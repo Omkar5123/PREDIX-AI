@@ -154,7 +154,6 @@ def _body() -> dict:
     return data if isinstance(data, dict) else {}
 
 
-<<<<<<< HEAD
 def _start_trial(user_id: int, email: str) -> None:
     from billing import TRIAL_DAYS, email_hash
     db = get_db()
@@ -166,8 +165,6 @@ def _start_trial(user_id: int, email: str) -> None:
     db.commit()
 
 
-=======
->>>>>>> f1211aeb38cd8b0708c9da9628c8e9fac4c9b2ed
 # ----------------------------------------------------------------- auth endpoints
 @bp.get("/auth/csrf")
 def csrf():
@@ -206,10 +203,7 @@ def register():
     except sqlite3.IntegrityError:
         return err("An account with this email already exists. Try signing in.", 409)
 
-<<<<<<< HEAD
     _start_trial(cur.lastrowid, email)
-=======
->>>>>>> f1211aeb38cd8b0708c9da9628c8e9fac4c9b2ed
     token = start_session(cur.lastrowid, remember=True)
     user = db.execute("SELECT * FROM users WHERE id = ?", (cur.lastrowid,)).fetchone()
     return jsonify({"user": public_user(user), "csrf": token}), 201
@@ -262,11 +256,7 @@ def forgot():
         token = serializer.dumps({"uid": row["id"], "h": row["password_hash"][-16:]})  # single use: hash changes
         base = os.environ.get("BASE_URL") or request.host_url.rstrip("/")
         try:
-<<<<<<< HEAD
             send_email(row["email"], "Reset your PREDIX-AI password",
-=======
-            send_email(row["email"], "Reset your Stock Sentiment SVM password",
->>>>>>> f1211aeb38cd8b0708c9da9628c8e9fac4c9b2ed
                        f"Hi {row['name']},\n\nUse this link to choose a new password "
                        f"(valid for 1 hour):\n\n{base}/reset?token={token}\n\n"
                        "If you did not request this, you can ignore this email.")
@@ -344,7 +334,6 @@ def delete_account():
     user = current_user()
     if not check_password_hash(user["password_hash"], str(_body().get("password", ""))):
         return err("Password is incorrect.")
-<<<<<<< HEAD
     from billing import GatewayError, cancel_for_user, email_hash
     try:
         cancel_for_user(user["id"], at_cycle_end=False)  # never leave autopay running
@@ -354,9 +343,6 @@ def delete_account():
     db = get_db()
     db.execute("INSERT OR IGNORE INTO used_trials (email_hash, trial_ends_at) VALUES (?, ?)",
                (email_hash(user["email"]), float(user["trial_ends_at"] or 0)))
-=======
-    db = get_db()
->>>>>>> f1211aeb38cd8b0708c9da9628c8e9fac4c9b2ed
     db.execute("DELETE FROM users WHERE id = ?", (user["id"],))  # cascades to watchlist + predictions
     db.commit()
     session.clear()

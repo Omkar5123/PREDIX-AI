@@ -30,11 +30,8 @@
       showNotice("Cannot reach the backend. Start it with: python backend/app.py", "error");
       return;
     }
-<<<<<<< HEAD
     const plan = await api("/api/billing/status");
     if (!plan.can_use) return showLocked();
-=======
->>>>>>> f1211aeb38cd8b0708c9da9628c8e9fac4c9b2ed
     await refreshWatchlist();
     if (watchlist.length) $("ticker").value = watchlist[0];
     $("trainingTicker").textContent = marketTicker($("ticker").value, $("market").value) || "this ticker";
@@ -42,7 +39,6 @@
     predict();
   }
 
-<<<<<<< HEAD
   async function showLocked() {
     $("locked").hidden = false;
     ["predictBtn", "watchBtn", "trainToggle", "trainBtn", "ticker", "market"].forEach((id) => { $(id).disabled = true; });
@@ -57,8 +53,6 @@
       h("td", { text: Number(r.predicted_close).toFixed(2) }))));
   }
 
-=======
->>>>>>> f1211aeb38cd8b0708c9da9628c8e9fac4c9b2ed
   // ------------------------------------------------------------ watchlist
   async function refreshWatchlist() {
     watchlist = await api("/api/account/watchlist");
@@ -131,30 +125,16 @@
       $("cards").hidden = true;
       $("charts").hidden = true;
       $("researchNote").hidden = true;
-<<<<<<< HEAD
       if (e.status === 402) return showLocked();
       if (/No trained model/.test(e.message)) {
         showNotice(`${e.message} Select "Train this stock" below.`);
         $("trainPanel").hidden = false;
-=======
-      const noModel = /No trained model/.test(e.message);
-      if (noModel && user.is_admin) {
-        showNotice(`${e.message} Use "Train SVM" above.`);
-        $("trainPanel").hidden = false;
-      } else if (noModel) {
-        showNotice(`${e.message} Ask the site administrator to train a model for this ticker.`);
->>>>>>> f1211aeb38cd8b0708c9da9628c8e9fac4c9b2ed
       } else {
         showNotice(e.message, "error");
       }
     } finally {
-<<<<<<< HEAD
       btn.disabled = !$("locked").hidden;
       btn.textContent = "Predict";
-=======
-      btn.disabled = false;
-      btn.textContent = "Analyze stock →";
->>>>>>> f1211aeb38cd8b0708c9da9628c8e9fac4c9b2ed
     }
   }
 
@@ -308,20 +288,12 @@
       log.textContent = res.log.join("\n");
       await predict();
     } catch (e) {
-<<<<<<< HEAD
       if (e.status === 402) return showLocked();
       log.textContent = "Training failed: " + e.message;
       showNotice(e.message, "error");
     } finally {
       btn.disabled = !$("locked").hidden;
       btn.textContent = "Train this stock";
-=======
-      log.textContent = "Training failed: " + e.message;
-      showNotice(e.message, "error");
-    } finally {
-      btn.disabled = false;
-      btn.textContent = "Fetch data & train";
->>>>>>> f1211aeb38cd8b0708c9da9628c8e9fac4c9b2ed
     }
   }
 

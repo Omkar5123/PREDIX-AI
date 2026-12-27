@@ -95,11 +95,7 @@
   $("logoutBtn").addEventListener("click", logout);
   $("deleteForm").addEventListener("submit", (ev) => {
     ev.preventDefault();
-<<<<<<< HEAD
     if (!confirm("This permanently deletes your account and cancels any autopay. Continue?")) return;
-=======
-    if (!confirm("This permanently deletes your account. Continue?")) return;
->>>>>>> f1211aeb38cd8b0708c9da9628c8e9fac4c9b2ed
     guarded($("deleteBtn"), $("deleteMsg"), async () => {
       await api("/api/account", { method: "DELETE", body: { password: $("delPw").value } });
       location.href = "/";
