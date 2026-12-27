@@ -37,7 +37,7 @@
     input.addEventListener("input", () => {
       const s = strength(input.value);
       bar.style.width = (s * 25) + "%";
-      bar.style.background = s <= 1 ? "var(--down)" : s === 2 ? "#d9a400" : "var(--up)";
+      bar.style.background = s <= 1 ? "var(--down)" : s === 2 ? "var(--accent)" : "var(--up)";
     });
   }
 

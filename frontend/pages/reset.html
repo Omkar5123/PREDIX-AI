@@ -4,7 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Choose a new password - PREDIX-AI</title>
-  <link rel="icon" href="data:,">
+  <meta name="theme-color" content="#080a09">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
   <link rel="stylesheet" href="/assets/style.css">
   <script defer src="/assets/common.js"></script>
   <script defer src="/assets/auth.js"></script>
@@ -13,7 +14,10 @@
   <header class="site-nav" id="siteNav"></header>
   <main>
     <div class="auth-wrap">
-      <section class="panel">
+      <div class="auth-logo-card tilt-3d">
+        <img src="/assets/predix-logo.png" alt="PREDIX-AI" width="900" height="586">
+      </div>
+      <section class="panel tilt-3d">
         <h1>Choose a new password</h1>
         <form id="resetForm" class="stack" novalidate>
           <div id="formMsg" class="msg" role="alert" hidden></div>
@@ -28,7 +32,7 @@
           <label>Confirm new password
             <input id="confirm" type="password" autocomplete="new-password" required minlength="12">
           </label>
-          <button id="submitBtn" class="primary" type="submit">Update password</button>
+          <button id="submitBtn" class="primary lg" type="submit">Update password</button>
         </form>
       </section>
       <p class="auth-foot"><a href="/forgot">Request a new link</a></p>

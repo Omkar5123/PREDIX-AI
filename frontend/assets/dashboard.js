@@ -179,7 +179,8 @@
   function makeChart(key, canvasId, config) {
     if (charts[key]) charts[key].destroy();
     Chart.defaults.color = cssVar("--muted");
-    Chart.defaults.borderColor = cssVar("--border");
+    Chart.defaults.borderColor = "rgba(255, 244, 214, 0.1)";
+    Chart.defaults.font.family = '"Space Grotesk", system-ui, sans-serif';
     charts[key] = new Chart($(canvasId), config);
   }
 
@@ -190,9 +191,9 @@
         labels: hist.dates,
         datasets: [
           { type: "line", label: "Close", data: hist.close, yAxisID: "y", borderColor: cssVar("--accent"),
-            pointRadius: 0, borderWidth: 2, tension: 0.15, order: 1 },
+            backgroundColor: "rgba(255, 194, 51, 0.1)", fill: true, pointRadius: 0, borderWidth: 2.4, tension: 0.2, order: 1 },
           { type: "bar", label: "Avg sentiment", data: hist.sentiment, yAxisID: "y2", order: 2,
-            backgroundColor: hist.sentiment.map((v) => (v >= 0 ? cssVar("--up") : cssVar("--down")) + "99") },
+            backgroundColor: hist.sentiment.map((v) => (v >= 0 ? cssVar("--up") : cssVar("--down")) + "aa") },
         ],
       },
       options: {
@@ -214,8 +215,8 @@
       data: {
         labels: bt.map((r) => r.date),
         datasets: [
-          { label: "Actual next close", data: bt.map((r) => r.actual_next_close), borderColor: cssVar("--muted"), pointRadius: 0, borderWidth: 2 },
-          { label: "SVR predicted next close", data: bt.map((r) => r.predicted_next_close), borderColor: cssVar("--accent"), pointRadius: 0, borderWidth: 2, borderDash: [5, 3] },
+          { label: "Actual next close", data: bt.map((r) => r.actual_next_close), borderColor: cssVar("--up"), pointRadius: 0, borderWidth: 2.2 },
+          { label: "SVR predicted next close", data: bt.map((r) => r.predicted_next_close), borderColor: cssVar("--coral"), pointRadius: 0, borderWidth: 2.2, borderDash: [5, 3] },
         ],
       },
       options: {
@@ -232,13 +233,15 @@
 
   function renderImportance(m) {
     const items = m.feature_importance.slice(0, 10);
+    const barPalette = ["#00e59b", "#a6f23a", "#ffc233", "#ff9f1c", "#ff6b35", "#ff4466"];
     makeChart("imp", "impChart", {
       type: "bar",
       data: {
         labels: items.map((i) => i.feature),
         datasets: [{
           label: "Importance", data: items.map((i) => i.importance),
-          backgroundColor: items.map((i) => (i.group === "sentiment" ? cssVar("--accent") : cssVar("--neutral"))),
+          borderRadius: 6,
+          backgroundColor: items.map((i, idx) => (i.group === "sentiment" ? cssVar("--accent") : barPalette[idx % barPalette.length])),
         }],
       },
       options: {

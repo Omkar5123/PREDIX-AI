@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>PREDIX-AI - Train a model, see the next session's odds</title>
+  <title>PREDIX-AI - Train a model, see tomorrow's odds</title>
   <meta name="description" content="Train SVM models on stock price history and see next-session probabilities with honest test results. Free for 7 days, then Rs 99 per month.">
-  <meta name="theme-color" content="#0a1340">
-  <link rel="icon" href="data:,">
+  <meta name="theme-color" content="#080a09">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
   <link rel="stylesheet" href="/assets/style.css">
   <script defer src="/assets/common.js"></script>
   <script defer src="/assets/hero3d.js"></script>
@@ -16,62 +16,169 @@
   <main>
     <section class="hero">
       <div>
-        <h1>Train a model. See tomorrow's odds.</h1>
-        <p>Pick a US, NSE or BSE stock. PREDIX-AI learns from its price history and shows the chance of an up or down next session, with its test results beside it.</p>
+        <div class="hero-brand-stage">
+          <img class="hero-logo-img" src="/assets/predix-logo.png" alt="PREDIX-AI - Predict, Analyze, Trade Smarter" width="900" height="586">
+          <div class="hero-brand-meta">
+            <strong>Live SVM Engine</strong>
+            <span>US · NSE · BSE stocks</span>
+          </div>
+        </div>
+        <h1>Train a model. See <span class="hl-gold">tomorrow's</span> <span class="hl-up">odds.</span></h1>
+        <p class="hero-lead">Pick any US, NSE or BSE stock. PREDIX-AI learns from its daily price history and reveals the probability of an up or down next session, with honest out-of-sample test results right beside it.</p>
         <div class="actions">
           <a data-auth="out" class="btn primary lg" href="/register">Start 7 days free</a>
           <a data-auth="out" class="btn lg" href="/login">Log in</a>
           <a data-auth="in" class="btn primary lg" href="/dashboard" hidden>Open dashboard</a>
         </div>
+        <div class="hero-stats" aria-label="Platform highlights">
+          <div class="stat-cube c-up"><strong>3</strong><span>Markets supported</span></div>
+          <div class="stat-cube c-gold"><strong>7 Days</strong><span>Free full trial</span></div>
+          <div class="stat-cube c-coral"><strong>₹99/mo</strong><span>After trial</span></div>
+        </div>
       </div>
+
       <figure class="scene">
-        <canvas id="scene" role="img" aria-label="3D illustration of past price candles followed by many possible future paths"></canvas>
-        <figcaption>Drag to rotate. An illustration, not market data.</figcaption>
+        <div class="scene-topbar">
+          <span class="scene-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span>PREDIX 3D FORECAST STAGE</span>
+        </div>
+        <canvas id="scene" role="img" aria-label="Interactive 3D illustration of past price candles followed by colorful possible future paths"></canvas>
+        <div class="scene-controls">
+          <div class="scene-mood" role="group" aria-label="Forecast fan scenario">
+            <button class="scene-btn" type="button" data-scene-mood="bullish">Bullish</button>
+            <button class="scene-btn active" type="button" data-scene-mood="balanced">Balanced</button>
+            <button class="scene-btn" type="button" data-scene-mood="volatile">Volatile</button>
+            <button class="scene-btn active" type="button" id="orbitToggle">Pause spin</button>
+            <button class="scene-btn" type="button" id="resetScene">Reset</button>
+          </div>
+          <figcaption>Drag to orbit · illustrative 3D view</figcaption>
+        </div>
       </figure>
     </section>
 
+    <div class="ticker-strip" aria-hidden="true">
+      <div class="ticker-track">
+        <span class="ticker-pill up"><b>RELIANCE.NS</b> <span>▲ UP 61%</span></span>
+        <span class="ticker-pill gold"><b>AAPL</b> <span>◆ SVM READY</span></span>
+        <span class="ticker-pill down"><b>TCS.NS</b> <span>▼ DOWN 54%</span></span>
+        <span class="ticker-pill up"><b>NVDA</b> <span>▲ UP 64%</span></span>
+        <span class="ticker-pill gold"><b>INFY.NS</b> <span>◆ NSE EQ</span></span>
+        <span class="ticker-pill up"><b>MSFT</b> <span>▲ UP 58%</span></span>
+        <span class="ticker-pill down"><b>TSLA</b> <span>▼ DOWN 57%</span></span>
+        <span class="ticker-pill up"><b>HDFCBANK.NS</b> <span>▲ UP 60%</span></span>
+        <span class="ticker-pill up"><b>RELIANCE.NS</b> <span>▲ UP 61%</span></span>
+        <span class="ticker-pill gold"><b>AAPL</b> <span>◆ SVM READY</span></span>
+        <span class="ticker-pill down"><b>TCS.NS</b> <span>▼ DOWN 54%</span></span>
+        <span class="ticker-pill up"><b>NVDA</b> <span>▲ UP 64%</span></span>
+        <span class="ticker-pill gold"><b>INFY.NS</b> <span>◆ NSE EQ</span></span>
+        <span class="ticker-pill up"><b>MSFT</b> <span>▲ UP 58%</span></span>
+        <span class="ticker-pill down"><b>TSLA</b> <span>▼ DOWN 57%</span></span>
+        <span class="ticker-pill up"><b>HDFCBANK.NS</b> <span>▲ UP 60%</span></span>
+      </div>
+    </div>
+    <p class="ticker-caption">Illustrative sample tickers for preview only — live signals are generated inside your dashboard.</p>
+
     <section class="band">
-      <h2>What you can do</h2>
+      <div class="band-head">
+        <div>
+          <span class="kicker">Built for clarity</span>
+          <h2>What you can do</h2>
+        </div>
+      </div>
       <div class="features">
-        <article class="card"><h3>Train your own model</h3><p>Choose a ticker and PREDIX-AI downloads its daily history and tunes a support vector machine for it.</p></article>
-        <article class="card"><h3>Read the odds</h3><p>See the probability of up and down, not only a verdict.</p></article>
-        <article class="card"><h3>Check the news tone</h3><p>Recent headlines are scored from negative to positive next to the price.</p></article>
-        <article class="card"><h3>Judge it for yourself</h3><p>Every model is compared with simple baselines on data it never saw. A weak price forecast is replaced by the last close.</p></article>
+        <article class="card feat-emerald tilt-3d">
+          <div class="feat-icon" aria-hidden="true">01</div>
+          <h3>Train your own model</h3>
+          <p>Choose any ticker and PREDIX-AI downloads its daily price history and tunes a support vector machine with technical indicators tuned for that stock.</p>
+        </article>
+        <article class="card feat-coral tilt-3d">
+          <div class="feat-icon" aria-hidden="true">02</div>
+          <h3>Read the real odds</h3>
+          <p>See calibrated probabilities for up and down sessions, not only a blunt verdict — with clear visual confidence bars.</p>
+        </article>
+        <article class="card feat-lime tilt-3d">
+          <div class="feat-icon" aria-hidden="true">03</div>
+          <h3>Check the news tone</h3>
+          <p>Recent financial headlines are scored from bearish to bullish right beside the closing price history.</p>
+        </article>
+        <article class="card feat-gold tilt-3d">
+          <div class="feat-icon" aria-hidden="true">04</div>
+          <h3>Judge it for yourself</h3>
+          <p>Every model is benchmarked against simple baselines on unseen chronological data. Any weak price forecast is replaced by the last close.</p>
+        </article>
       </div>
     </section>
 
     <section class="band">
-      <h2>Three steps</h2>
+      <div class="band-head">
+        <div>
+          <span class="kicker">Fast workflow</span>
+          <h2>Three steps to a signal</h2>
+        </div>
+      </div>
       <ol class="workflow">
-        <li><h3>Choose a stock</h3><p>Enter a symbol such as AAPL or RELIANCE.</p></li>
-        <li><h3>Train the model</h3><p>It usually takes under a minute.</p></li>
-        <li><h3>Get the prediction</h3><p>Read the odds, the chart and the test results together.</p></li>
+        <li><h3>Choose a stock</h3><p>Pick US, NSE or BSE and enter a symbol such as AAPL or RELIANCE.</p></li>
+        <li><h3>Train the model</h3><p>Fetches Yahoo Finance history and tunes the SVM model in under a minute.</p></li>
+        <li><h3>Read the evidence</h3><p>Inspect the next-session odds, interactive charts and test results together.</p></li>
       </ol>
     </section>
 
+    <section class="band brand-banner">
+      <div class="brand-banner-logo tilt-3d">
+        <img src="/assets/predix-logo.png" alt="PREDIX-AI brand mark" width="900" height="586">
+      </div>
+      <div>
+        <span class="kicker">Predict · Analyze · Trade Smarter</span>
+        <h2>Honest machine learning, wrapped in 3D clarity</h2>
+        <p class="muted">No vague black-box promises. PREDIX-AI puts the ROC AUC, Brier score, majority-class baseline, and chronological backtest directly on your dashboard so you can inspect every single model before trusting its output.</p>
+        <div class="actions">
+          <a data-auth="out" class="btn emerald lg" href="/register">Create free account</a>
+          <a class="btn lg" href="/billing">View subscription</a>
+        </div>
+      </div>
+    </section>
+
     <section class="band">
-      <h2>Simple pricing</h2>
+      <div class="band-head">
+        <div>
+          <span class="kicker">Transparent plans</span>
+          <h2>Simple pricing</h2>
+        </div>
+      </div>
       <div class="plans">
-        <article class="card">
+        <article class="card tilt-3d">
+          <span class="plan-tag">Try first</span>
           <h3>Free trial</h3>
           <div class="price">₹0 <small>for 7 days</small></div>
-          <ul><li>Train models</li><li>Get predictions</li><li>Saved predictions stay viewable afterwards</li></ul>
-          <a class="btn" href="/register">Start free</a>
+          <ul>
+            <li>Train models on US, NSE and BSE stocks</li>
+            <li>Get next-session probability predictions</li>
+            <li>Saved predictions stay viewable afterwards</li>
+          </ul>
+          <a class="btn lg" href="/register">Start free</a>
         </article>
-        <article class="card featured">
+        <article class="card featured tilt-3d">
+          <span class="plan-tag">Most popular</span>
           <h3>PREDIX-AI Pro</h3>
           <div class="price">₹99 <small>per month</small></div>
-          <ul><li>Unlimited predictions</li><li>Train models</li><li>Renews automatically by autopay. Cancel any time.</li></ul>
-          <a class="btn primary" href="/billing">Get Pro</a>
+          <ul>
+            <li>Unlimited predictions across supported markets</li>
+            <li>Full model training and interactive charts</li>
+            <li>Auto-renews via Razorpay UPI Autopay or card. Cancel anytime.</li>
+          </ul>
+          <a class="btn primary lg" href="/billing">Get Pro</a>
         </article>
       </div>
     </section>
 
-    <section class="band panel">
+    <section class="band panel disclaimer-panel">
       <h2>A research tool, not a crystal ball</h2>
-      <p class="muted">Next-day direction is close to a coin flip, and models are often wrong. PREDIX-AI is educational and is not financial advice. Paying for Pro does not make predictions more accurate.</p>
+      <p class="muted">Next-day stock direction is noisy and close to a coin flip — models are frequently wrong. PREDIX-AI is strictly educational and is not financial or investment advice. Paying for Pro does not increase prediction accuracy.</p>
     </section>
   </main>
-  <footer>PREDIX-AI. Educational use only, not financial advice. <a href="/terms">Terms, privacy and refunds</a></footer>
+  <footer>
+    <img class="footer-logo" src="/assets/predix-logo.png" alt="PREDIX-AI" width="900" height="586">
+    <div>PREDIX-AI. Educational use only, not financial advice. <a href="/terms">Terms, privacy and refunds</a></div>
+  </footer>
 </body>
 </html>

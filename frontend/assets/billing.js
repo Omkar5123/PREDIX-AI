@@ -53,7 +53,7 @@
         name: "PREDIX-AI",
         description: "Pro, ₹99 per month",
         prefill: { name: s.name, email: s.email },
-        theme: { color: "#121e57" },
+        theme: { color: "#ff6b35" },
         modal: { ondismiss: () => { btn.disabled = false; } },
         handler: async (response) => {
           try {

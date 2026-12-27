@@ -4,7 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Subscription - PREDIX-AI</title>
-  <link rel="icon" href="data:,">
+  <meta name="theme-color" content="#080a09">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
   <link rel="stylesheet" href="/assets/style.css">
   <script defer src="https://checkout.razorpay.com/v1/checkout.js"></script>
   <script defer src="/assets/common.js"></script>
@@ -13,18 +14,20 @@
 <body data-require-auth>
   <header class="site-nav" id="siteNav"></header>
   <main class="narrow">
+    <span class="kicker">Membership</span>
     <h1>Your plan</h1>
     <div id="billMsg" class="msg" role="status" hidden></div>
-    <section class="panel">
+    <section class="panel tilt-3d">
       <h2 id="planName">Loading</h2>
       <p id="planDetail" class="muted"></p>
     </section>
-    <section class="panel" id="offer" hidden>
+    <section class="panel billing-offer tilt-3d" id="offer" hidden>
+      <span class="plan-tag">Full Access</span>
       <h2>PREDIX-AI Pro</h2>
       <div class="price">₹99 <small>per month</small></div>
       <p class="muted">Unlimited predictions and model training. Pay with UPI Autopay or card through Razorpay. We never see or store your card, UPI PIN or bank details.</p>
       <label class="check"><input id="consent" type="checkbox"> <span>I agree that ₹99 will be charged automatically every month until I cancel, and I accept the <a href="/terms">terms and refund policy</a>.</span></label>
-      <p><button id="subscribeBtn" class="primary" type="button">Subscribe for ₹99/month</button></p>
+      <p><button id="subscribeBtn" class="primary lg" type="button">Subscribe for ₹99/month</button></p>
     </section>
     <section class="panel" id="manage" hidden>
       <h2>Stop automatic payments</h2>
@@ -32,6 +35,9 @@
       <button id="cancelBtn" type="button">Cancel autopay</button>
     </section>
   </main>
-  <footer>PREDIX-AI. Payments are processed by Razorpay. <a href="/terms">Terms, privacy and refunds</a></footer>
+  <footer>
+    <img class="footer-logo" src="/assets/predix-logo.png" alt="PREDIX-AI" width="900" height="586">
+    <div>PREDIX-AI. Payments are processed by Razorpay. <a href="/terms">Terms, privacy and refunds</a></div>
+  </footer>
 </body>
 </html>

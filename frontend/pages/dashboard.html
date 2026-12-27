@@ -4,7 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Dashboard - PREDIX-AI</title>
-  <link rel="icon" href="data:,">
+  <meta name="theme-color" content="#080a09">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
   <link rel="stylesheet" href="/assets/style.css">
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
   <script defer src="/assets/common.js"></script>
@@ -15,6 +16,7 @@
   <main class="research-dashboard">
     <section class="dashboard-heading">
       <div>
+        <span class="kicker">Model workspace</span>
         <h1>Predictions</h1>
         <p class="sub">Train a model for any stock and read its odds next to the evidence.</p>
       </div>
@@ -63,7 +65,7 @@
         <label data-admin-only hidden>History from
           <input id="trainStart" type="date" value="2019-01-01">
         </label>
-        <button id="trainBtn" class="primary" type="button">Train this stock</button>
+        <button id="trainBtn" class="emerald" type="button">Train this stock</button>
       </div>
       <pre id="trainLog" class="log" hidden></pre>
     </section>
@@ -71,7 +73,7 @@
     <div id="notice" class="msg" hidden role="status"></div>
 
     <section class="cards" id="cards" hidden>
-      <article class="card" id="predCard">
+      <article class="card tilt-3d" id="predCard">
         <h2>Next-session outlook</h2>
         <p class="as-of" id="asOf"></p>
         <div class="big" id="direction">-</div>
@@ -85,7 +87,7 @@
         </dl>
       </article>
 
-      <article class="card sentiment-card">
+      <article class="card sentiment-card tilt-3d">
         <h2>Recent sentiment</h2>
         <div class="big" id="sentScore">-</div>
         <p class="muted" id="sentLabel"></p>
@@ -95,7 +97,7 @@
         </dl>
       </article>
 
-      <article class="card">
+      <article class="card tilt-3d">
         <h2>Held-out test results</h2>
         <dl>
           <dt>Accuracy</dt><dd id="mAcc">-</dd>
@@ -134,6 +136,9 @@
       <p><b>How to read these results:</b> the SVM output is an educational research signal, not a guarantee. Price forecasts are compared with a no-change baseline, and historical test results do not predict future performance.</p>
     </aside>
   </main>
-  <footer>PREDIX-AI. Educational use only, not financial advice. <a href="/terms">Terms, privacy and refunds</a></footer>
+  <footer>
+    <img class="footer-logo" src="/assets/predix-logo.png" alt="PREDIX-AI" width="900" height="586">
+    <div>PREDIX-AI. Educational use only, not financial advice. <a href="/terms">Terms, privacy and refunds</a></div>
+  </footer>
 </body>
 </html>

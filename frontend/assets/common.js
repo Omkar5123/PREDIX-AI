@@ -1,4 +1,4 @@
-/* Shared helpers: API client (CSRF + 401 handling), session bootstrap, navbar. */
+/* Shared helpers: API client (CSRF + 401 handling), session bootstrap, navbar, 3D card tilt. */
 (() => {
   let csrf = null;
 
@@ -92,14 +92,23 @@
     const link = (href, label) => h("a", { href, text: label, "aria-current": path === href ? "page" : false });
 
     const inner = h("div", { class: "nav-inner" });
-    inner.append(h("a", { class: "brand", href: "/" }, "PREDIX", h("span", { text: "-AI" })));
+    inner.append(
+      h("a", { class: "brand", href: "/", "aria-label": "PREDIX-AI home" },
+        h("span", { class: "brand-mark-wrap" },
+          h("img", { class: "brand-mark", src: "/assets/predix-logo-mark.png", alt: "PREDIX-AI emblem", width: 36, height: 36 })),
+        h("span", { class: "brand-text" },
+          "PREDIX",
+          h("span", { class: "brand-dash", text: "-" }),
+          h("span", { class: "brand-ai", text: "AI" }))),
+    );
     if (user) {
       const links = [link("/dashboard", "Dashboard")];
       if (user.is_admin) links.push(link("/admin", "Admin"));
       links.push(link("/billing", "Subscription"), link("/profile", "Profile"));
       inner.append(h("nav", { class: "nav-links", "aria-label": "Main" }, links));
+    } else {
+      inner.append(h("div", { class: "nav-links" }));
     }
-    else inner.append(h("div", { class: "nav-links" }));
 
     const right = h("div", { class: "nav-right" });
     if (user) {
@@ -111,6 +120,7 @@
             h("div", { class: "who", text: user.email }),
             h("a", { href: "/profile", text: "My profile" }),
             h("a", { href: "/dashboard", text: "Dashboard" }),
+            h("a", { href: "/billing", text: "Subscription" }),
             h("button", { type: "button", text: "Log out", onclick: logout }))),
       );
     } else {
@@ -120,16 +130,40 @@
     nav.append(inner);
   }
 
+  function wire3DTilt() {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    document.querySelectorAll(".tilt-3d").forEach((card) => {
+      if (card.dataset.tiltWired) return;
+      card.dataset.tiltWired = "1";
+      card.addEventListener("pointermove", (e) => {
+        const r = card.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width;
+        const py = (e.clientY - r.top) / r.height;
+        card.style.setProperty("--ry", `${(px - 0.5) * 9}deg`);
+        card.style.setProperty("--rx", `${-(py - 0.5) * 9}deg`);
+        card.style.setProperty("--mx", `${(px * 100).toFixed(1)}%`);
+        card.style.setProperty("--my", `${(py * 100).toFixed(1)}%`);
+      });
+      card.addEventListener("pointerleave", () => {
+        card.style.setProperty("--rx", "0deg");
+        card.style.setProperty("--ry", "0deg");
+      });
+    });
+  }
+
   async function showPlanBadge() {
     try {
       const b = await api("/api/billing/status", { noRedirect: true });
-      const text = { pro: "Pro", trial: `Trial: ${b.trial_days_left} day(s) left`, expired: "Trial ended" }[b.plan];
+      const text = { pro: "Pro", trial: `Trial: ${b.trial_days_left}d left`, expired: "Trial ended" }[b.plan];
       const right = document.querySelector(".nav-right");
-      if (text && right && !right.querySelector(".badge")) right.prepend(h("a", { href: "/billing", class: "badge warn", text }));
+      if (text && right && !right.querySelector(".badge")) {
+        right.prepend(h("a", { href: "/billing", class: "badge " + (b.plan === "pro" ? "live" : "warn"), text }));
+      }
     } catch (_) { /* the badge is optional */ }
   }
 
   async function bootstrap() {
+    wire3DTilt();
     let user = null;
     try {
       const data = await api("/api/auth/me", { noRedirect: true });
@@ -146,6 +180,6 @@
     return user;
   }
 
-  window.App = { $, h, api, message, logout, safeNext, renderNav, marketTicker };
+  window.App = { $, h, api, message, logout, safeNext, renderNav, marketTicker, wire3DTilt };
   window.authReady = bootstrap();
 })();

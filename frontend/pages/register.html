@@ -4,7 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Create account - PREDIX-AI</title>
-  <link rel="icon" href="data:,">
+  <meta name="theme-color" content="#080a09">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
   <link rel="stylesheet" href="/assets/style.css">
   <script defer src="/assets/common.js"></script>
   <script defer src="/assets/auth.js"></script>
@@ -13,7 +14,10 @@
   <header class="site-nav" id="siteNav"></header>
   <main>
     <div class="auth-wrap">
-      <section class="panel">
+      <div class="auth-logo-card tilt-3d">
+        <img src="/assets/predix-logo.png" alt="PREDIX-AI" width="900" height="586">
+      </div>
+      <section class="panel tilt-3d">
         <h1>Create your account</h1>
         <p class="sub">7 days free, then ₹99/month if you choose to subscribe.</p>
         <form id="registerForm" class="stack" novalidate>
@@ -36,7 +40,7 @@
             <input id="confirm" type="password" autocomplete="new-password" required minlength="12">
           </label>
           <label class="check"><input id="terms" type="checkbox"> <span>I understand this is not financial advice and accept the <a href="/terms">terms</a>.</span></label>
-          <button id="submitBtn" class="primary" type="submit">Create account</button>
+          <button id="submitBtn" class="primary lg" type="submit">Create account</button>
         </form>
       </section>
       <p class="auth-foot">Already have an account? <a href="/login">Log in</a></p>
