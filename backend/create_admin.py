@@ -7,11 +7,10 @@ This script never exposes an admin-registration route to the public internet.
 import getpass
 import os
 import re
+import sqlite3
 from pathlib import Path
 
 from werkzeug.security import generate_password_hash
-
-from db import connect
 
 ROOT = Path(__file__).resolve().parent.parent
 INSTANCE_DIR = Path(os.environ.get("INSTANCE_DIR", ROOT / "instance"))
@@ -19,8 +18,7 @@ DATABASE = Path(os.environ.get("DATABASE_PATH", INSTANCE_DIR / "app.db"))
 
 
 def main():
-    mysql_url = os.environ.get("MYSQL_URL")
-    if not mysql_url and not DATABASE.exists():
+    if not DATABASE.exists():
         raise SystemExit(
             f"Database not found at {DATABASE}. Deploy/start the app once or set DATABASE_PATH correctly."
         )
@@ -34,26 +32,25 @@ def main():
     if password != confirm:
         raise SystemExit("Passwords do not match.")
 
-    db = connect(mysql_url, str(DATABASE))
-    row = db.execute("SELECT id FROM users WHERE email = ?", (email,)).fetchone()
-    if row:
-        db.execute(
-            "UPDATE users SET is_admin = 1, password_hash = ?, "
-            "session_version = session_version + 1 WHERE id = ?",
-            (generate_password_hash(password), row["id"]),
-        )
-        action = "promoted and password reset"
-    else:
-        name = input("Administrator display name: ").strip()[:60]
-        if not name:
-            raise SystemExit("Name cannot be empty.")
-        db.execute(
-            "INSERT INTO users (name, email, password_hash, is_admin) VALUES (?, ?, ?, 1)",
-            (name, email, generate_password_hash(password)),
-        )
-        action = "created"
-    db.commit()
-    db.close()
+    with sqlite3.connect(DATABASE) as db:
+        db.row_factory = sqlite3.Row
+        row = db.execute("SELECT id FROM users WHERE email = ?", (email,)).fetchone()
+        if row:
+            db.execute(
+                "UPDATE users SET is_admin = 1, password_hash = ?, "
+                "session_version = session_version + 1 WHERE id = ?",
+                (generate_password_hash(password), row["id"]),
+            )
+            action = "promoted and password reset"
+        else:
+            name = input("Administrator display name: ").strip()[:60]
+            if not name:
+                raise SystemExit("Name cannot be empty.")
+            db.execute(
+                "INSERT INTO users (name, email, password_hash, is_admin) VALUES (?, ?, ?, 1)",
+                (name, email, generate_password_hash(password)),
+            )
+            action = "created"
     print(f"Administrator account {action}: {email}")
     print("Remove any temporary terminal access and store the password in a password manager.")
 
