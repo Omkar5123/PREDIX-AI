@@ -38,6 +38,7 @@ CREATE TABLE IF NOT EXISTS login_attempts (
     ts  REAL NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_login_attempts ON login_attempts (key, ts);
+<<<<<<< HEAD
 CREATE TABLE IF NOT EXISTS subscriptions (
     user_id          INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
     subscription_id  TEXT    NOT NULL UNIQUE,
@@ -51,6 +52,8 @@ CREATE TABLE IF NOT EXISTS used_trials (
     email_hash    TEXT PRIMARY KEY,
     trial_ends_at REAL NOT NULL
 );
+=======
+>>>>>>> f1211aeb38cd8b0708c9da9628c8e9fac4c9b2ed
 """
 
 
@@ -77,9 +80,12 @@ def init_db(app):
         columns = {row[1] for row in con.execute("PRAGMA table_info(users)")}
         if "session_version" not in columns:
             con.execute("ALTER TABLE users ADD COLUMN session_version INTEGER NOT NULL DEFAULT 0")
+<<<<<<< HEAD
         if "trial_ends_at" not in columns:
             con.execute("ALTER TABLE users ADD COLUMN trial_ends_at REAL")
         # Accounts that existed before subscriptions launched get 7 days from now.
         con.execute("UPDATE users SET trial_ends_at = CAST(strftime('%s','now') AS REAL) + 7 * 86400 "
                     "WHERE trial_ends_at IS NULL")
+=======
+>>>>>>> f1211aeb38cd8b0708c9da9628c8e9fac4c9b2ed
     app.teardown_appcontext(close_db)

@@ -3,8 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+<<<<<<< HEAD
   <title>Dashboard - PREDIX-AI</title>
   <link rel="icon" href="data:,">
+=======
+  <title>Dashboard - Stock Sentiment SVM</title>
+>>>>>>> f1211aeb38cd8b0708c9da9628c8e9fac4c9b2ed
   <link rel="stylesheet" href="/assets/style.css">
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
   <script defer src="/assets/common.js"></script>
@@ -15,8 +19,14 @@
   <main class="research-dashboard">
     <section class="dashboard-heading">
       <div>
+<<<<<<< HEAD
         <h1>Predictions</h1>
         <p class="sub">Train a model for any stock and read its odds next to the evidence.</p>
+=======
+        <span class="eyebrow">STOCK MARKET RESEARCH · FINAL YEAR PROJECT</span>
+        <h1>Market research dashboard</h1>
+        <p class="sub">Explore daily price history, recent news sentiment and transparent SVM results.</p>
+>>>>>>> f1211aeb38cd8b0708c9da9628c8e9fac4c9b2ed
       </div>
       <div class="data-status">
         <span id="liveBadge" class="badge live" hidden><i></i> Yahoo Finance data</span>
@@ -35,6 +45,7 @@
         <label class="ticker-input">Ticker symbol
           <input id="ticker" value="AAPL" maxlength="16" autocomplete="off" aria-label="Ticker symbol" placeholder="e.g. AAPL or RELIANCE">
         </label>
+<<<<<<< HEAD
         <button id="predictBtn" class="primary">Predict</button>
         <button id="watchBtn" type="button" title="Add or remove this ticker from your watchlist">&#9734; Watch</button>
         <button id="trainToggle" type="button">Train model</button>
@@ -52,10 +63,25 @@
         <tbody id="savedBody"></tbody>
       </table></div>
       <p class="hint" id="savedEmpty" hidden>You have no saved predictions.</p>
+=======
+        <button id="predictBtn" class="primary">Analyze stock <span aria-hidden="true">→</span></button>
+        <button id="watchBtn" type="button" title="Add or remove this ticker from your watchlist">&#9734; Watch</button>
+        <button id="trainToggle" type="button" data-admin-only hidden>Train SVM</button>
+      </div>
+      <p class="toolbar-caption">Choose a ticker to load its saved analysis. Historical prices are fetched automatically from Yahoo Finance when an administrator trains a model.</p>
+    </section>
+    <div id="watchBar" class="watch-bar" aria-label="Your watchlist"></div>
+
+    <section class="data-ribbon" aria-label="Data and methodology">
+      <div><span class="ribbon-icon" aria-hidden="true">↗</span><span><b>Historical market data</b><small>Yahoo Finance · daily OHLCV</small></span></div>
+      <div><span class="ribbon-icon ribbon-mint" aria-hidden="true">⌁</span><span><b>Model approach</b><small>Support Vector Machine (SVM)</small></span></div>
+      <div><span class="ribbon-icon ribbon-amber" aria-hidden="true">◎</span><span><b>Evaluation</b><small>Chronological holdout · baseline comparison</small></span></div>
+>>>>>>> f1211aeb38cd8b0708c9da9628c8e9fac4c9b2ed
     </section>
 
     <section id="trainPanel" class="panel training-panel" hidden>
       <div class="training-copy">
+<<<<<<< HEAD
         <h2>Train for <span id="trainingTicker">this ticker</span></h2>
         <p>PREDIX-AI downloads the daily price history and trains on price and technical indicators. A model already trained today is reused.</p>
       </div>
@@ -64,6 +90,17 @@
           <input id="trainStart" type="date" value="2019-01-01">
         </label>
         <button id="trainBtn" class="primary" type="button">Train this stock</button>
+=======
+        <span class="eyebrow">ADMINISTRATOR WORKFLOW</span>
+        <h2>Train for <span id="trainingTicker">this ticker</span></h2>
+        <p>Daily price history is downloaded directly from Yahoo Finance. No historical price CSV or model selection is needed; training uses price and technical-indicator data.</p>
+      </div>
+      <div class="training-controls">
+        <label>History from
+          <input id="trainStart" type="date" value="2019-01-01">
+        </label>
+        <button id="trainBtn" class="primary" type="button">Fetch data &amp; train</button>
+>>>>>>> f1211aeb38cd8b0708c9da9628c8e9fac4c9b2ed
       </div>
       <pre id="trainLog" class="log" hidden></pre>
     </section>
@@ -72,6 +109,10 @@
 
     <section class="cards" id="cards" hidden>
       <article class="card" id="predCard">
+<<<<<<< HEAD
+=======
+        <span class="card-kicker">MODEL SIGNAL</span>
+>>>>>>> f1211aeb38cd8b0708c9da9628c8e9fac4c9b2ed
         <h2>Next-session outlook</h2>
         <p class="as-of" id="asOf"></p>
         <div class="big" id="direction">-</div>
@@ -86,6 +127,10 @@
       </article>
 
       <article class="card sentiment-card">
+<<<<<<< HEAD
+=======
+        <span class="card-kicker">NEWS CONTEXT</span>
+>>>>>>> f1211aeb38cd8b0708c9da9628c8e9fac4c9b2ed
         <h2>Recent sentiment</h2>
         <div class="big" id="sentScore">-</div>
         <p class="muted" id="sentLabel"></p>
@@ -96,6 +141,10 @@
       </article>
 
       <article class="card">
+<<<<<<< HEAD
+=======
+        <span class="card-kicker">MODEL VALIDATION</span>
+>>>>>>> f1211aeb38cd8b0708c9da9628c8e9fac4c9b2ed
         <h2>Held-out test results</h2>
         <dl>
           <dt>Accuracy</dt><dd id="mAcc">-</dd>
@@ -111,29 +160,53 @@
 
     <section class="grid2" id="charts" hidden>
       <article class="panel research-panel">
+<<<<<<< HEAD
         <div class="panel-heading"><div><h2>Price &amp; daily sentiment</h2><p>Closing price with recent headline tone</p></div></div>
+=======
+        <div class="panel-heading"><span class="panel-index">01</span><div><h2>Price &amp; daily sentiment</h2><p>Closing price with recent headline tone</p></div></div>
+>>>>>>> f1211aeb38cd8b0708c9da9628c8e9fac4c9b2ed
         <div class="chart"><canvas id="priceChart"></canvas></div>
         <p class="hint">Sentiment bars appear only on days with headlines. Free news sources cover recent days.</p>
       </article>
       <article class="panel research-panel">
+<<<<<<< HEAD
         <div class="panel-heading"><div><h2>Out-of-sample backtest</h2><p>Predicted and actual closing prices</p></div></div>
+=======
+        <div class="panel-heading"><span class="panel-index">02</span><div><h2>Out-of-sample backtest</h2><p>Predicted and actual closing prices</p></div></div>
+>>>>>>> f1211aeb38cd8b0708c9da9628c8e9fac4c9b2ed
         <div class="chart"><canvas id="backtestChart"></canvas></div>
         <p class="hint" id="btSummary"></p>
       </article>
       <article class="panel research-panel">
+<<<<<<< HEAD
         <div class="panel-heading"><div><h2>Feature contribution</h2><p>Relative effect on balanced accuracy</p></div></div>
+=======
+        <div class="panel-heading"><span class="panel-index">03</span><div><h2>Feature contribution</h2><p>Relative effect on balanced accuracy</p></div></div>
+>>>>>>> f1211aeb38cd8b0708c9da9628c8e9fac4c9b2ed
         <div class="chart"><canvas id="impChart"></canvas></div>
         <p class="hint">Permutation importance: drop in balanced accuracy when a feature is shuffled.</p>
       </article>
       <article class="panel research-panel">
+<<<<<<< HEAD
         <div class="panel-heading"><div><h2>Latest headlines</h2><p>Recent news scored for sentiment</p></div></div>
+=======
+        <div class="panel-heading"><span class="panel-index">04</span><div><h2>Latest headlines</h2><p>Recent news scored for sentiment</p></div></div>
+>>>>>>> f1211aeb38cd8b0708c9da9628c8e9fac4c9b2ed
         <ul id="headlines" class="headlines"></ul>
       </article>
     </section>
     <aside class="research-note" id="researchNote" hidden>
+<<<<<<< HEAD
       <p><b>How to read these results:</b> the SVM output is an educational research signal, not a guarantee. Price forecasts are compared with a no-change baseline, and historical test results do not predict future performance.</p>
     </aside>
   </main>
   <footer>PREDIX-AI. Educational use only, not financial advice. <a href="/terms">Terms, privacy and refunds</a></footer>
+=======
+      <span aria-hidden="true">i</span>
+      <p><b>How to read these results:</b> the SVM output is an educational research signal, not a guarantee. Price forecasts are compared with a no-change baseline, and historical test results do not predict future performance.</p>
+    </aside>
+  </main>
+  <footer>Stock Sentiment SVM · Academic research project · Not financial advice.</footer>
+>>>>>>> f1211aeb38cd8b0708c9da9628c8e9fac4c9b2ed
 </body>
 </html>

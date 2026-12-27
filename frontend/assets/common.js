@@ -92,11 +92,19 @@
     const link = (href, label) => h("a", { href, text: label, "aria-current": path === href ? "page" : false });
 
     const inner = h("div", { class: "nav-inner" });
+<<<<<<< HEAD
     inner.append(h("a", { class: "brand", href: "/" }, "PREDIX", h("span", { text: "-AI" })));
     if (user) {
       const links = [link("/dashboard", "Dashboard")];
       if (user.is_admin) links.push(link("/admin", "Admin"));
       links.push(link("/billing", "Subscription"), link("/profile", "Profile"));
+=======
+    inner.append(h("a", { class: "brand", href: "/" }, "Stock Sentiment ", h("span", { text: "SVM" })));
+    if (user) {
+      const links = [link("/dashboard", "Dashboard")];
+      if (user.is_admin) links.push(link("/admin", "Admin"));
+      links.push(link("/profile", "Profile"));
+>>>>>>> f1211aeb38cd8b0708c9da9628c8e9fac4c9b2ed
       inner.append(h("nav", { class: "nav-links", "aria-label": "Main" }, links));
     }
     else inner.append(h("div", { class: "nav-links" }));
@@ -120,6 +128,7 @@
     nav.append(inner);
   }
 
+<<<<<<< HEAD
   async function showPlanBadge() {
     try {
       const b = await api("/api/billing/status", { noRedirect: true });
@@ -129,6 +138,8 @@
     } catch (_) { /* the badge is optional */ }
   }
 
+=======
+>>>>>>> f1211aeb38cd8b0708c9da9628c8e9fac4c9b2ed
   async function bootstrap() {
     let user = null;
     try {
@@ -137,7 +148,10 @@
     } catch (_) { /* backend unreachable: treat as signed out */ }
     window.currentUser = user;
     renderNav(user);
+<<<<<<< HEAD
     if (user) showPlanBadge();
+=======
+>>>>>>> f1211aeb38cd8b0708c9da9628c8e9fac4c9b2ed
     document.querySelectorAll("[data-auth='in']").forEach((e) => { e.hidden = !user; });
     document.querySelectorAll("[data-auth='out']").forEach((e) => { e.hidden = !!user; });
     document.querySelectorAll("[data-admin-only]").forEach((e) => { e.hidden = !(user && user.is_admin); });
