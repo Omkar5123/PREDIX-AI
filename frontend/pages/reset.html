@@ -18,14 +18,14 @@
           <div id="formMsg" class="msg" role="alert" hidden></div>
           <label>New password
             <span class="pw-wrap">
-              <input id="password" type="password" autocomplete="new-password" required autofocus>
+              <input id="password" type="password" autocomplete="new-password" required autofocus minlength="12">
               <button type="button" aria-pressed="false">Show</button>
             </span>
             <span class="strength" aria-hidden="true"><i id="strengthBar"></i></span>
-            <span class="field-note">At least 8 characters with a letter and a number.</span>
+            <span class="field-note">At least 12 characters with a letter and a number.</span>
           </label>
           <label>Confirm new password
-            <input id="confirm" type="password" autocomplete="new-password" required>
+            <input id="confirm" type="password" autocomplete="new-password" required minlength="12">
           </label>
           <button id="submitBtn" class="primary" type="submit">Update password</button>
         </form>

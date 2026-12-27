@@ -33,6 +33,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 from data_collection import clean_ticker
 from db import get_db
 from mailer import send_email
+from security import limiter
 
 bp = Blueprint("auth", __name__, url_prefix="/api")
 
@@ -63,8 +64,12 @@ def current_user():
         uid = session.get("uid")
         if uid:
             g.user = get_db().execute("SELECT * FROM users WHERE id = ?", (uid,)).fetchone()
-            if g.user is None:  # account was deleted
-                session.pop("uid", None)
+            session_version = session.get("sv")
+            if g.user is None or session_version is None or session_version != g.user["session_version"]:
+                # Missing/mismatched versions revoke old sessions after security upgrades
+                # and after password changes/resets.
+                session.clear()
+                g.user = None
     return g.user
 
 
@@ -98,15 +103,19 @@ def admin_required(fn):
 
 def start_session(user_id: int, remember: bool = False) -> str:
     session.clear()  # drop any pre-login session data (prevents fixation)
+    row = get_db().execute("SELECT session_version FROM users WHERE id = ?", (user_id,)).fetchone()
+    if row is None:
+        raise RuntimeError("Cannot create a session for a missing user")
     session["uid"] = user_id
+    session["sv"] = row["session_version"]
     session.permanent = bool(remember)
     return new_csrf()
 
 
 # ----------------------------------------------------------------- validation + throttling
 def validate_password(pw: str) -> str | None:
-    if len(pw) < 8:
-        return "Password must be at least 8 characters."
+    if len(pw) < 12:
+        return "Password must be at least 12 characters."
     if len(pw) > 128:
         return "Password must be at most 128 characters."
     if not re.search(r"[A-Za-z]", pw) or not re.search(r"\d", pw):
@@ -158,6 +167,7 @@ def me():
 
 
 @bp.post("/auth/register")
+@limiter.limit("5 per hour")
 def register():
     data = _body()
     name, problem = _clean_name(data.get("name"))
@@ -172,11 +182,11 @@ def register():
         return err(problem)
 
     db = get_db()
-    is_admin = 1 if db.execute("SELECT COUNT(*) FROM users").fetchone()[0] == 0 else 0  # first user = admin
+    # Public registration must never grant administrator privileges.
     try:
         cur = db.execute(
-            "INSERT INTO users (name, email, password_hash, is_admin, last_login) VALUES (?, ?, ?, ?, datetime('now'))",
-            (name, email, generate_password_hash(password), is_admin),
+            "INSERT INTO users (name, email, password_hash, is_admin, last_login) VALUES (?, ?, ?, 0, datetime('now'))",
+            (name, email, generate_password_hash(password)),
         )
         db.commit()
     except sqlite3.IntegrityError:
@@ -188,6 +198,7 @@ def register():
 
 
 @bp.post("/auth/login")
+@limiter.limit("10 per 15 minutes")
 def login():
     data = _body()
     email = str(data.get("email", "")).strip().lower()
@@ -218,6 +229,7 @@ def logout():
 
 
 @bp.post("/auth/forgot")
+@limiter.limit("5 per hour")
 def forgot():
     generic = jsonify({"message": "If an account exists for that email, a reset link has been sent."})
     key = f"forgot|{request.remote_addr}"
@@ -242,6 +254,7 @@ def forgot():
 
 
 @bp.post("/auth/reset")
+@limiter.limit("10 per hour")
 def reset():
     data = _body()
     password = str(data.get("password", ""))
@@ -260,7 +273,7 @@ def reset():
     row = db.execute("SELECT * FROM users WHERE id = ?", (payload.get("uid"),)).fetchone()
     if row is None or row["password_hash"][-16:] != payload.get("h"):
         return err("This reset link is invalid or has already been used.", 400)
-    db.execute("UPDATE users SET password_hash = ? WHERE id = ?", (generate_password_hash(password), row["id"]))
+    db.execute("UPDATE users SET password_hash = ?, session_version = session_version + 1 WHERE id = ?", (generate_password_hash(password), row["id"]))
     db.commit()
     return jsonify({"message": "Password updated. You can now sign in."})
 
@@ -297,9 +310,10 @@ def change_password():
     if check_password_hash(user["password_hash"], new):
         return err("Choose a password different from your current one.")
     db = get_db()
-    db.execute("UPDATE users SET password_hash = ? WHERE id = ?", (generate_password_hash(new), user["id"]))
+    db.execute("UPDATE users SET password_hash = ?, session_version = session_version + 1 WHERE id = ?", (generate_password_hash(new), user["id"]))
     db.commit()
-    return jsonify({"message": "Password changed.", "csrf": new_csrf()})
+    session.clear()  # revoke this session too; require a fresh login
+    return jsonify({"message": "Password changed. Please sign in again."})
 
 
 @bp.delete("/account")

@@ -11,3 +11,4 @@ gunicorn>=22
 # Optional: more accurate finance-specific sentiment (FinBERT)
 # transformers>=4.40
 # torch>=2.2
+Flask-Limiter>=3.8,<5

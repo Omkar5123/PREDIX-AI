@@ -12,7 +12,8 @@ CREATE TABLE IF NOT EXISTS users (
     bio           TEXT    NOT NULL DEFAULT '',
     is_admin      INTEGER NOT NULL DEFAULT 0,
     created_at    TEXT    NOT NULL DEFAULT (datetime('now')),
-    last_login    TEXT
+    last_login    TEXT,
+    session_version INTEGER NOT NULL DEFAULT 0
 );
 CREATE TABLE IF NOT EXISTS watchlist (
     user_id  INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -56,5 +57,11 @@ def close_db(_exc=None):
 
 def init_db(app):
     with sqlite3.connect(app.config["DATABASE"]) as con:
+        con.execute("PRAGMA journal_mode=WAL")
+        con.execute("PRAGMA foreign_keys=ON")
         con.executescript(SCHEMA)
+        # Backward-compatible migration for existing production databases.
+        columns = {row[1] for row in con.execute("PRAGMA table_info(users)")}
+        if "session_version" not in columns:
+            con.execute("ALTER TABLE users ADD COLUMN session_version INTEGER NOT NULL DEFAULT 0")
     app.teardown_appcontext(close_db)

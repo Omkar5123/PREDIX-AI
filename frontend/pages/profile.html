@@ -47,11 +47,11 @@
         <h2>Change password</h2>
         <form id="passwordForm" class="stack" novalidate>
           <div id="passwordMsg" class="msg" role="alert" hidden></div>
-          <label>Current password <input id="curPw" type="password" autocomplete="current-password" required></label>
-          <label>New password <input id="newPw" type="password" autocomplete="new-password" required>
-            <span class="field-note">At least 8 characters with a letter and a number.</span>
+          <label>Current password <input id="curPw" type="password" autocomplete="current-password" required minlength="12"></label>
+          <label>New password <input id="newPw" type="password" autocomplete="new-password" required minlength="12">
+            <span class="field-note">At least 12 characters with a letter and a number.</span>
           </label>
-          <label>Confirm new password <input id="newPw2" type="password" autocomplete="new-password" required></label>
+          <label>Confirm new password <input id="newPw2" type="password" autocomplete="new-password" required minlength="12"></label>
           <button class="primary" type="submit" id="passwordBtn">Update password</button>
         </form>
       </section>
@@ -88,7 +88,7 @@
       <p class="muted">Permanently deletes your account, watchlist and prediction history. This cannot be undone.</p>
       <form id="deleteForm" class="stack" novalidate>
         <div id="deleteMsg" class="msg" role="alert" hidden></div>
-        <label>Confirm with your password <input id="delPw" type="password" autocomplete="current-password" required></label>
+        <label>Confirm with your password <input id="delPw" type="password" autocomplete="current-password" required minlength="12"></label>
         <button class="danger" type="submit" id="deleteBtn">Delete my account</button>
       </form>
     </section>

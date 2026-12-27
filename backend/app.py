@@ -6,7 +6,7 @@ Pages (served from frontend/pages):
   /dashboard   predictions        /profile   account settings         (signed-in only)
 
 API: see auth.py for accounts; model endpoints below require login, and
-training / CSV upload require the admin (the first account that registers).
+training / CSV upload require an administrator created through a trusted administrative process.
 
 Run:   python app.py            (DEMO_MODE=1 for synthetic data)
 Env:   SECRET_KEY, PRODUCTION=1 (secure cookies), BASE_URL, PORT, SMTP_* (see mailer.py)
@@ -20,6 +20,7 @@ from datetime import timedelta
 from pathlib import Path
 
 from flask import Flask, g, jsonify, redirect, request, send_from_directory, session
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 from auth import (admin_required, current_user, ensure_csrf, login_required,
                   record_prediction)
@@ -29,6 +30,7 @@ from data_collection import clean_ticker, fetch_prices, is_demo
 from db import init_db
 from predict import get_history, predict_ticker
 from train import MODELS_DIR, model_path, train_model
+from security import limiter
 
 ROOT = Path(__file__).resolve().parent.parent
 FRONTEND_DIR = ROOT / "frontend"
@@ -44,7 +46,12 @@ _bulk_training = BulkTrainingManager(
 def _load_secret_key() -> str:
     """SECRET_KEY env var, else a random key persisted in instance/secret_key."""
     if os.environ.get("SECRET_KEY"):
-        return os.environ["SECRET_KEY"]
+        key = os.environ["SECRET_KEY"]
+        if len(key) < 32:
+            raise RuntimeError("SECRET_KEY must contain at least 32 characters.")
+        return key
+    if os.environ.get("PRODUCTION") == "1":
+        raise RuntimeError("Set a persistent SECRET_KEY in Railway Variables before production startup.")
     INSTANCE_DIR.mkdir(parents=True, exist_ok=True)
     path = INSTANCE_DIR / "secret_key"
     if not path.exists():
@@ -64,17 +71,23 @@ def create_app(test_config: dict | None = None) -> Flask:
     app = Flask(__name__, static_folder=str(FRONTEND_DIR / "assets"), static_url_path="/assets")
     INSTANCE_DIR.mkdir(parents=True, exist_ok=True)
     app.config.update(
-        DATABASE=str(INSTANCE_DIR / "app.db"),
+        DATABASE=os.environ.get("DATABASE_PATH", str(INSTANCE_DIR / "app.db")),
         SECRET_KEY=_load_secret_key(),
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE="Lax",
         SESSION_COOKIE_SECURE=os.environ.get("PRODUCTION") == "1",
-        PERMANENT_SESSION_LIFETIME=timedelta(days=14),
-        MAX_CONTENT_LENGTH=100 * 1024 * 1024,
+        SESSION_COOKIE_NAME="__Host-stock_session" if os.environ.get("PRODUCTION") == "1" else "stock_session",
+        PERMANENT_SESSION_LIFETIME=timedelta(days=7),
+        MAX_CONTENT_LENGTH=2 * 1024 * 1024,
     )
     if test_config:
         app.config.update(test_config)
+    Path(app.config["DATABASE"]).parent.mkdir(parents=True, exist_ok=True)
+    # Railway terminates TLS at its reverse proxy. Trust one proxy hop for the
+    # client IP and scheme so secure-cookie/rate-limit behavior is correct.
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=0)
     init_db(app)
+    limiter.init_app(app)
     app.register_blueprint(auth_bp)
 
     # ------------------------------------------------------------- hooks
@@ -90,7 +103,11 @@ def create_app(test_config: dict | None = None) -> Flask:
     def security_headers(resp):
         resp.headers["X-Content-Type-Options"] = "nosniff"
         resp.headers["X-Frame-Options"] = "DENY"
-        resp.headers["Referrer-Policy"] = "same-origin"
+        resp.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+        resp.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+        resp.headers["Cross-Origin-Resource-Policy"] = "same-origin"
+        if os.environ.get("PRODUCTION") == "1":
+            resp.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
         resp.headers["Content-Security-Policy"] = (
             "default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com; "
             "style-src 'self'; img-src 'self' data:; connect-src 'self'; "
@@ -102,7 +119,7 @@ def create_app(test_config: dict | None = None) -> Flask:
 
     @app.errorhandler(413)
     def too_large(_):
-        return _error("File too large (limit 100 MB).", 413)
+        return _error("Request too large (limit 2 MB).", 413)
 
     @app.errorhandler(404)
     def not_found(_):
@@ -157,7 +174,7 @@ def create_app(test_config: dict | None = None) -> Flask:
             return _error(str(exc))
         except Exception as exc:
             app.logger.exception("price history check failed for %s", ticker)
-            return _error(f"Could not fetch price history for {ticker}: {exc}", 502)
+            return _error("Could not fetch price history. Please try again later.", 502)
         if prices.empty:
             return _error(f"No price history returned for {symbol} from {start}. Check the ticker and exchange.", 404)
         return jsonify({
@@ -311,7 +328,7 @@ def create_app(test_config: dict | None = None) -> Flask:
             return _error(str(exc), 404)
         except Exception as exc:  # network / data provider problems
             app.logger.exception("prediction failed")
-            return _error(f"Prediction failed: {exc}", 500)
+            return _error("Prediction failed. Please try again later.", 500)
         record_prediction(current_user()["id"], result)
         return jsonify(result)
 
@@ -329,7 +346,7 @@ def create_app(test_config: dict | None = None) -> Flask:
             return _error(str(exc))
         except Exception as exc:
             app.logger.exception("history failed")
-            return _error(f"Could not load history: {exc}", 500)
+            return _error("Could not load history. Please try again later.", 500)
 
     @app.post("/api/train")
     @admin_required
@@ -350,7 +367,7 @@ def create_app(test_config: dict | None = None) -> Flask:
             return _error(str(exc))
         except Exception as exc:
             app.logger.exception("training failed")
-            return _error(f"Training failed: {exc}", 500)
+            return _error("Training failed. Check the server logs for details.", 500)
         finally:
             _train_lock.release()
 
