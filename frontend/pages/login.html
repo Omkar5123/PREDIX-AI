@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Log in - PREDIX-AI</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/assets/style.css">
+  <script defer src="/assets/common.js"></script>
+  <script defer src="/assets/auth.js"></script>
+</head>
+<body data-guest-only>
+  <header class="site-nav" id="siteNav"></header>
+  <main>
+    <div class="auth-wrap">
+      <section class="panel">
+        <h1>Welcome back</h1>
+        <p class="sub">Log in to see your predictions and watchlist.</p>
+        <form id="loginForm" class="stack" novalidate>
+          <div id="formMsg" class="msg" role="alert" hidden></div>
+          <label>Email
+            <input id="email" type="email" autocomplete="email" required autofocus>
+          </label>
+          <label>Password
+            <span class="pw-wrap">
+              <input id="password" type="password" autocomplete="current-password" required>
+              <button type="button" aria-pressed="false">Show</button>
+            </span>
+          </label>
+          <label class="check"><input id="remember" type="checkbox"> Keep me signed in for 14 days</label>
+          <button id="submitBtn" class="primary" type="submit">Log in</button>
+        </form>
+        <p class="auth-foot"><a href="/forgot">Forgot your password?</a></p>
+      </section>
+      <p class="auth-foot">New here? <a href="/register">Create an account</a></p>
+    </div>
+  </main>
+</body>
+</html>

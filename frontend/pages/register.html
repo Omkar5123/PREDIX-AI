@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Create account - PREDIX-AI</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/assets/style.css">
+  <script defer src="/assets/common.js"></script>
+  <script defer src="/assets/auth.js"></script>
+</head>
+<body data-guest-only>
+  <header class="site-nav" id="siteNav"></header>
+  <main>
+    <div class="auth-wrap">
+      <section class="panel">
+        <h1>Create your account</h1>
+        <p class="sub">7 days free, then ₹99/month if you choose to subscribe.</p>
+        <form id="registerForm" class="stack" novalidate>
+          <div id="formMsg" class="msg" role="alert" hidden></div>
+          <label>Full name
+            <input id="name" type="text" autocomplete="name" maxlength="60" required autofocus>
+          </label>
+          <label>Email
+            <input id="email" type="email" autocomplete="email" required>
+          </label>
+          <label>Password
+            <span class="pw-wrap">
+              <input id="password" type="password" autocomplete="new-password" required minlength="12">
+              <button type="button" aria-pressed="false">Show</button>
+            </span>
+            <span class="strength" aria-hidden="true"><i id="strengthBar"></i></span>
+            <span class="field-note">At least 12 characters with a letter and a number.</span>
+          </label>
+          <label>Confirm password
+            <input id="confirm" type="password" autocomplete="new-password" required minlength="12">
+          </label>
+          <label class="check"><input id="terms" type="checkbox"> <span>I understand this is not financial advice and accept the <a href="/terms">terms</a>.</span></label>
+          <button id="submitBtn" class="primary" type="submit">Create account</button>
+        </form>
+      </section>
+      <p class="auth-foot">Already have an account? <a href="/login">Log in</a></p>
+    </div>
+  </main>
+</body>
+</html>

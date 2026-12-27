@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard - PREDIX-AI</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/assets/style.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <script defer src="/assets/common.js"></script>
+  <script defer src="/assets/dashboard.js"></script>
+</head>
+<body data-require-auth>
+  <header class="site-nav" id="siteNav"></header>
+  <main class="research-dashboard">
+    <section class="dashboard-heading">
+      <div>
+        <h1>Predictions</h1>
+        <p class="sub">Train a model for any stock and read its odds next to the evidence.</p>
+      </div>
+      <div class="data-status">
+        <span id="liveBadge" class="badge live" hidden><i></i> Yahoo Finance data</span>
+        <span id="demoBadge" class="badge warn" hidden>Demo mode · synthetic data</span>
+      </div>
+    </section>
+    <section class="toolbar-panel">
+      <div class="toolbar" role="search" aria-label="Analyze a stock">
+        <label class="ticker-market">Market
+          <select id="market" aria-label="Stock market">
+            <option value="US">United States</option>
+            <option value="NSE">India - NSE</option>
+            <option value="BSE">India - BSE</option>
+          </select>
+        </label>
+        <label class="ticker-input">Ticker symbol
+          <input id="ticker" value="AAPL" maxlength="16" autocomplete="off" aria-label="Ticker symbol" placeholder="e.g. AAPL or RELIANCE">
+        </label>
+        <button id="predictBtn" class="primary">Predict</button>
+        <button id="watchBtn" type="button" title="Add or remove this ticker from your watchlist">&#9734; Watch</button>
+        <button id="trainToggle" type="button">Train model</button>
+      </div>
+      <p class="toolbar-caption">Predict uses a trained model. If a stock has none yet, train it first; prices come from Yahoo Finance.</p>
+    </section>
+    <div id="watchBar" class="watch-bar" aria-label="Your watchlist"></div>
+
+    <section id="locked" class="panel locked" hidden>
+      <h2>Your free trial has ended</h2>
+      <p class="muted">Your saved predictions are below. Subscribe to train models and make new predictions.</p>
+      <p><a class="btn primary" href="/billing">Subscribe for ₹99/month</a></p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Stock</th><th>Based on close of</th><th>Call</th><th>P(up)</th><th>Last close</th><th>Predicted next</th></tr></thead>
+        <tbody id="savedBody"></tbody>
+      </table></div>
+      <p class="hint" id="savedEmpty" hidden>You have no saved predictions.</p>
+    </section>
+
+    <section id="trainPanel" class="panel training-panel" hidden>
+      <div class="training-copy">
+        <h2>Train for <span id="trainingTicker">this ticker</span></h2>
+        <p>PREDIX-AI downloads the daily price history and trains on price and technical indicators. A model already trained today is reused.</p>
+      </div>
+      <div class="training-controls">
+        <label data-admin-only hidden>History from
+          <input id="trainStart" type="date" value="2019-01-01">
+        </label>
+        <button id="trainBtn" class="primary" type="button">Train this stock</button>
+      </div>
+      <pre id="trainLog" class="log" hidden></pre>
+    </section>
+
+    <div id="notice" class="msg" hidden role="status"></div>
+
+    <section class="cards" id="cards" hidden>
+      <article class="card" id="predCard">
+        <h2>Next-session outlook</h2>
+        <p class="as-of" id="asOf"></p>
+        <div class="big" id="direction">-</div>
+        <div class="meter"><div id="probBar"></div></div>
+        <p class="muted probability-label"><span id="probText"></span></p>
+        <p id="forecastNote" class="forecast-note"></p>
+        <dl>
+          <dt>Last close</dt><dd id="lastClose">-</dd>
+          <dt>Predicted next close</dt><dd id="nextClose">-</dd>
+          <dt>Expected change</dt><dd id="expRet">-</dd>
+        </dl>
+      </article>
+
+      <article class="card sentiment-card">
+        <h2>Recent sentiment</h2>
+        <div class="big" id="sentScore">-</div>
+        <p class="muted" id="sentLabel"></p>
+        <dl>
+          <dt>7-day average</dt><dd id="sent7">-</dd>
+          <dt>Headlines analysed</dt><dd id="sentCount">-</dd>
+        </dl>
+      </article>
+
+      <article class="card">
+        <h2>Held-out test results</h2>
+        <dl>
+          <dt>Accuracy</dt><dd id="mAcc">-</dd>
+          <dt>Majority-class baseline</dt><dd id="mBase">-</dd>
+          <dt>Price-only SVM accuracy</dt><dd id="mPrice">-</dd>
+          <dt>ROC AUC</dt><dd id="mAuc">-</dd>
+          <dt>Probability Brier score</dt><dd id="mBrier">-</dd>
+          <dt>Price MAE vs "same as today"</dt><dd id="mMae">-</dd>
+          <dt>Trained</dt><dd id="mTrained">-</dd>
+        </dl>
+      </article>
+    </section>
+
+    <section class="grid2" id="charts" hidden>
+      <article class="panel research-panel">
+        <div class="panel-heading"><div><h2>Price &amp; daily sentiment</h2><p>Closing price with recent headline tone</p></div></div>
+        <div class="chart"><canvas id="priceChart"></canvas></div>
+        <p class="hint">Sentiment bars appear only on days with headlines. Free news sources cover recent days.</p>
+      </article>
+      <article class="panel research-panel">
+        <div class="panel-heading"><div><h2>Out-of-sample backtest</h2><p>Predicted and actual closing prices</p></div></div>
+        <div class="chart"><canvas id="backtestChart"></canvas></div>
+        <p class="hint" id="btSummary"></p>
+      </article>
+      <article class="panel research-panel">
+        <div class="panel-heading"><div><h2>Feature contribution</h2><p>Relative effect on balanced accuracy</p></div></div>
+        <div class="chart"><canvas id="impChart"></canvas></div>
+        <p class="hint">Permutation importance: drop in balanced accuracy when a feature is shuffled.</p>
+      </article>
+      <article class="panel research-panel">
+        <div class="panel-heading"><div><h2>Latest headlines</h2><p>Recent news scored for sentiment</p></div></div>
+        <ul id="headlines" class="headlines"></ul>
+      </article>
+    </section>
+    <aside class="research-note" id="researchNote" hidden>
+      <p><b>How to read these results:</b> the SVM output is an educational research signal, not a guarantee. Price forecasts are compared with a no-change baseline, and historical test results do not predict future performance.</p>
+    </aside>
+  </main>
+  <footer>PREDIX-AI. Educational use only, not financial advice. <a href="/terms">Terms, privacy and refunds</a></footer>
+</body>
+</html>

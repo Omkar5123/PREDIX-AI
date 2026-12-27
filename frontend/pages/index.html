@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PREDIX-AI - Train a model, see the next session's odds</title>
+  <meta name="description" content="Train SVM models on stock price history and see next-session probabilities with honest test results. Free for 7 days, then Rs 99 per month.">
+  <meta name="theme-color" content="#0a1340">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/assets/style.css">
+  <script defer src="/assets/common.js"></script>
+  <script defer src="/assets/hero3d.js"></script>
+</head>
+<body>
+  <header class="site-nav" id="siteNav"></header>
+  <main>
+    <section class="hero">
+      <div>
+        <h1>Train a model. See tomorrow's odds.</h1>
+        <p>Pick a US, NSE or BSE stock. PREDIX-AI learns from its price history and shows the chance of an up or down next session, with its test results beside it.</p>
+        <div class="actions">
+          <a data-auth="out" class="btn primary lg" href="/register">Start 7 days free</a>
+          <a data-auth="out" class="btn lg" href="/login">Log in</a>
+          <a data-auth="in" class="btn primary lg" href="/dashboard" hidden>Open dashboard</a>
+        </div>
+      </div>
+      <figure class="scene">
+        <canvas id="scene" role="img" aria-label="3D illustration of past price candles followed by many possible future paths"></canvas>
+        <figcaption>Drag to rotate. An illustration, not market data.</figcaption>
+      </figure>
+    </section>
+
+    <section class="band">
+      <h2>What you can do</h2>
+      <div class="features">
+        <article class="card"><h3>Train your own model</h3><p>Choose a ticker and PREDIX-AI downloads its daily history and tunes a support vector machine for it.</p></article>
+        <article class="card"><h3>Read the odds</h3><p>See the probability of up and down, not only a verdict.</p></article>
+        <article class="card"><h3>Check the news tone</h3><p>Recent headlines are scored from negative to positive next to the price.</p></article>
+        <article class="card"><h3>Judge it for yourself</h3><p>Every model is compared with simple baselines on data it never saw. A weak price forecast is replaced by the last close.</p></article>
+      </div>
+    </section>
+
+    <section class="band">
+      <h2>Three steps</h2>
+      <ol class="workflow">
+        <li><h3>Choose a stock</h3><p>Enter a symbol such as AAPL or RELIANCE.</p></li>
+        <li><h3>Train the model</h3><p>It usually takes under a minute.</p></li>
+        <li><h3>Get the prediction</h3><p>Read the odds, the chart and the test results together.</p></li>
+      </ol>
+    </section>
+
+    <section class="band">
+      <h2>Simple pricing</h2>
+      <div class="plans">
+        <article class="card">
+          <h3>Free trial</h3>
+          <div class="price">₹0 <small>for 7 days</small></div>
+          <ul><li>Train models</li><li>Get predictions</li><li>Saved predictions stay viewable afterwards</li></ul>
+          <a class="btn" href="/register">Start free</a>
+        </article>
+        <article class="card featured">
+          <h3>PREDIX-AI Pro</h3>
+          <div class="price">₹99 <small>per month</small></div>
+          <ul><li>Unlimited predictions</li><li>Train models</li><li>Renews automatically by autopay. Cancel any time.</li></ul>
+          <a class="btn primary" href="/billing">Get Pro</a>
+        </article>
+      </div>
+    </section>
+
+    <section class="band panel">
+      <h2>A research tool, not a crystal ball</h2>
+      <p class="muted">Next-day direction is close to a coin flip, and models are often wrong. PREDIX-AI is educational and is not financial advice. Paying for Pro does not make predictions more accurate.</p>
+    </section>
+  </main>
+  <footer>PREDIX-AI. Educational use only, not financial advice. <a href="/terms">Terms, privacy and refunds</a></footer>
+</body>
+</html>
