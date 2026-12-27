@@ -31,7 +31,7 @@ from billing import access_required, entitlement
 from billing import bp as billing_bp
 from bulk_training import BulkTrainingManager
 from data_collection import clean_ticker, fetch_prices, is_demo
-from db import init_db
+from db import get_db, init_db
 from predict import get_history, predict_ticker
 from train import MODELS_DIR, model_path, train_model
 from security import limiter
@@ -76,6 +76,7 @@ def create_app(test_config: dict | None = None) -> Flask:
     INSTANCE_DIR.mkdir(parents=True, exist_ok=True)
     app.config.update(
         DATABASE=os.environ.get("DATABASE_PATH", str(INSTANCE_DIR / "app.db")),
+        MYSQL_URL=os.environ.get("MYSQL_URL"),
         SECRET_KEY=_load_secret_key(),
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE="Lax",
@@ -177,6 +178,17 @@ def create_app(test_config: dict | None = None) -> Flask:
     @app.get("/api/health")
     def health():
         return jsonify({"status": "ok", "demo_mode": is_demo()})
+
+    @app.get("/api/admin/users")
+    @admin_required
+    def admin_users():
+        # Explicit columns: password hashes never leave the server.
+        rows = get_db().execute(
+            "SELECT u.id, u.name, u.email, u.is_admin, u.created_at, u.last_login, "
+            "s.status AS subscription_status FROM users u "
+            "LEFT JOIN subscriptions s ON s.user_id = u.id ORDER BY u.id DESC"
+        ).fetchall()
+        return jsonify([dict(r) for r in rows])
 
     @app.get("/api/price-history/<ticker>")
     @admin_required

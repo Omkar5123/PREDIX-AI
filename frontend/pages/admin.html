@@ -24,6 +24,19 @@
     <div id="adminNotice" class="msg" hidden role="status"></div>
 
     <section class="panel">
+      <div class="toolbar">
+        <h2>Users</h2>
+        <span id="adminUserCount" class="muted" aria-live="polite"></span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Name</th><th>Email</th><th>Joined (UTC)</th><th>Last sign-in (UTC)</th><th>Subscription</th></tr></thead>
+          <tbody id="adminUsers"><tr><td colspan="5">Loading users...</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
       <h2>Train a model</h2>
       <p class="hint">Prices are fetched automatically from Yahoo Finance. Choose the listing exchange; Indian symbols use Yahoo Finance's NSE (.NS) or BSE (.BO) ticker suffix. Check the available date range before training. Models use price and technical indicators, not historical headlines.</p>
       <div class="form-grid">
