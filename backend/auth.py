@@ -22,6 +22,7 @@ login and reset requests are throttled; CSRF is enforced in app.py.
 import os
 import re
 import secrets
+import sqlite3
 import time
 from functools import wraps
 
@@ -30,7 +31,7 @@ from itsdangerous import BadSignature, SignatureExpired, URLSafeTimedSerializer
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from data_collection import clean_ticker
-from db import IntegrityError, get_db
+from db import get_db
 from mailer import send_email
 from security import limiter
 
@@ -132,19 +133,19 @@ def _clean_name(value) -> tuple[str | None, str | None]:
 def _too_many(key: str) -> bool:
     db = get_db()
     db.execute("DELETE FROM login_attempts WHERE ts < ?", (time.time() - WINDOW_SECONDS,))
-    n = db.execute("SELECT COUNT(*) FROM login_attempts WHERE `key` = ?", (key[:320],)).fetchone()[0]
+    n = db.execute("SELECT COUNT(*) FROM login_attempts WHERE key = ?", (key,)).fetchone()[0]
     return n >= MAX_FAILS
 
 
 def _record_attempt(key: str) -> None:
     db = get_db()
-    db.execute("INSERT INTO login_attempts (`key`, ts) VALUES (?, ?)", (key[:320], time.time()))
+    db.execute("INSERT INTO login_attempts (key, ts) VALUES (?, ?)", (key, time.time()))
     db.commit()
 
 
 def _clear_attempts(key: str) -> None:
     db = get_db()
-    db.execute("DELETE FROM login_attempts WHERE `key` = ?", (key[:320],))
+    db.execute("DELETE FROM login_attempts WHERE key = ?", (key,))
     db.commit()
 
 
@@ -199,7 +200,7 @@ def register():
             (name, email, generate_password_hash(password)),
         )
         db.commit()
-    except IntegrityError:
+    except sqlite3.IntegrityError:
         return err("An account with this email already exists. Try signing in.", 409)
 
     _start_trial(cur.lastrowid, email)

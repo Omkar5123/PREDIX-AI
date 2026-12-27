@@ -13,7 +13,7 @@ predix-ai/
 ├── backend/
 │   ├── app.py              Flask app: pages, API, sessions, CSRF, security headers
 │   ├── auth.py             register / login / logout / reset / profile / watchlist / history API
-│   ├── db.py               database schema + helpers (MySQL when MYSQL_URL is set, else SQLite)
+│   ├── db.py               SQLite schema + helpers (standard library only)
 │   ├── mailer.py           password-reset email (prints to console if SMTP is not configured)
 │   ├── data_collection.py  prices (yfinance), historical news CSV loader, live news fetchers
 │   ├── sentiment.py        VADER (+ finance lexicon) or FinBERT scoring

@@ -15,21 +15,6 @@
     notice.hidden = !text;
   }
 
-  async function loadUsers() {
-    try {
-      const users = await api("/api/admin/users");
-      $("adminUserCount").textContent = `${users.length} registered`;
-      $("adminUsers").replaceChildren(...users.map((u) => h("tr", {},
-        h("td", { text: u.is_admin ? `${u.name} (admin)` : u.name }),
-        h("td", { text: u.email }),
-        h("td", { text: u.created_at }),
-        h("td", { text: u.last_login || "never" }),
-        h("td", { text: u.subscription_status || "none" }))));
-    } catch (error) {
-      $("adminUsers").replaceChildren(h("tr", {}, h("td", { colspan: "5", text: `Could not load users: ${error.message}` })));
-    }
-  }
-
   async function refreshModels() {
     const models = await api("/api/models");
     const body = $("adminModels");
@@ -234,7 +219,6 @@
   $("bulkStartBtn").addEventListener("click", () => startBulkTraining("all"));
   $("bulkResumeBtn").addEventListener("click", () => startBulkTraining("resume"));
   $("bulkRetryBtn").addEventListener("click", () => startBulkTraining("retry_failed"));
-  await loadUsers();
   await init();
   await loadBulkStatus();
 })();
